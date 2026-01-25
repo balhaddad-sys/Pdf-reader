@@ -359,9 +359,36 @@ function goToLibrary() {
 
 // ==================== PDF LOADING ====================
 async function handleFileSelect(e) {
-    const file = e.target.files[0];
-    if (!file || file.type !== 'application/pdf') { showError('Invalid File', 'Please select a valid PDF file.'); return; }
-    if (file.size > 100 * 1024 * 1024) { showError('File Too Large', 'Please select a PDF smaller than 100MB.'); return; }
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const name = (file.name || "").toLowerCase();
+    const isPdfByName = name.endsWith(".pdf");
+
+    // Mobile browsers sometimes report PDFs as octet-stream or empty string
+    const pdfMimes = new Set([
+        "application/pdf",
+        "application/x-pdf",
+        "application/acrobat",
+        "applications/vnd.pdf",
+        "text/pdf",
+        "application/octet-stream",
+        ""
+    ]);
+    const isPdfByType = pdfMimes.has((file.type || "").toLowerCase());
+
+    if (!(isPdfByName || isPdfByType)) {
+        showError("Invalid File", "Please select a valid PDF file.");
+        e.target.value = "";
+        return;
+    }
+
+    if (file.size > 100 * 1024 * 1024) {
+        showError("File Too Large", "Please select a PDF smaller than 100MB.");
+        e.target.value = "";
+        return;
+    }
+
     await loadPDFFile(file);
     e.target.value = '';
 }
