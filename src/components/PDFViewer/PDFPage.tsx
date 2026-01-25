@@ -30,7 +30,7 @@ function PDFPage({ pageNumber, scale, flipDirection, isBookmarked }: PDFPageProp
       role="region"
       aria-label={`Page ${pageNumber}`}
     >
-      <canvas ref={canvasRef} className="block rounded-lg" />
+      <canvas ref={canvasRef} className="block rounded-lg" aria-hidden="true" />
       <div
         ref={textLayerRef}
         className="absolute top-0 left-0 select-text"
@@ -39,9 +39,9 @@ function PDFPage({ pageNumber, scale, flipDirection, isBookmarked }: PDFPageProp
       <AnnotationLayer pageNumber={pageNumber} scale={scale} />
 
       {isRendering && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-gray-800/80 sepia:bg-[#FAF3E6]/90 backdrop-blur-sm rounded-lg">
+        <div className="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-gray-800/80 sepia:bg-[#FAF3E6]/90 backdrop-blur-sm rounded-lg" role="status" aria-live="polite">
           <div className="flex flex-col items-center gap-3">
-            <div className="animate-spin rounded-full h-10 w-10 border-3 border-blue-500 sepia:border-[#8B6914] border-t-transparent" />
+            <div className="animate-spin rounded-full h-10 w-10 border-3 border-blue-500 sepia:border-[#8B6914] border-t-transparent" aria-hidden="true" />
             <span className="text-sm font-medium text-gray-700 dark:text-gray-300 sepia:text-[#2E1C14]">
               Loading page {pageNumber}...
             </span>
@@ -56,11 +56,12 @@ function PDFPage({ pageNumber, scale, flipDirection, isBookmarked }: PDFPageProp
 
       {/* Bookmark Indicator */}
       {isBookmarked && (
-        <div className="absolute -top-1 right-4 animate-bookmark-pulse">
+        <div className="absolute -top-1 right-4 animate-bookmark-pulse" aria-label="Bookmarked page">
           <svg
             className="w-8 h-10 text-red-500 drop-shadow-lg"
             fill="currentColor"
             viewBox="0 0 24 24"
+            aria-hidden="true"
           >
             <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z" />
           </svg>

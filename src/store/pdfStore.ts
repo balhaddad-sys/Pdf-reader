@@ -5,7 +5,6 @@ import type { PageInfo, PDFMetadata } from '@/types/pdf'
 
 const workerSrc = `${import.meta.env.BASE_URL}pdf.worker.min.js`
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc
-console.log('PDF.js worker configured:', workerSrc)
 
 export type Theme = 'light' | 'dark' | 'sepia'
 export type ViewMode = 'single' | 'spread'
@@ -60,7 +59,6 @@ export const usePDFStore = create<PDFState>()((set, get) => ({
 
   loadDocument: async (source) => {
     try {
-      console.log('Starting PDF load...')
       set({ isLoading: true, error: null })
 
       const loadingTask = pdfjsLib.getDocument({
@@ -71,8 +69,6 @@ export const usePDFStore = create<PDFState>()((set, get) => ({
       })
 
       const proxy = await loadingTask.promise
-      console.log('PDF loaded successfully, pages:', proxy.numPages)
-
       const metadata = await proxy.getMetadata()
 
       const pageInfos: PageInfo[] = []
@@ -89,13 +85,14 @@ export const usePDFStore = create<PDFState>()((set, get) => ({
         offsetY += viewport.height + 16
       }
 
+      const info = metadata?.info as Record<string, unknown> | undefined
       set({
         document: {
           proxy,
           numPages: proxy.numPages,
           metadata: {
-            title: (metadata?.info as Record<string, unknown>)?.Title as string,
-            author: (metadata?.info as Record<string, unknown>)?.Author as string,
+            title: typeof info?.Title === 'string' ? info.Title : undefined,
+            author: typeof info?.Author === 'string' ? info.Author : undefined,
           },
         },
         pageInfos,
@@ -103,8 +100,6 @@ export const usePDFStore = create<PDFState>()((set, get) => ({
         isLoading: false,
         error: null,
       })
-
-      console.log('PDF rendering complete')
     } catch (error) {
       console.error('Failed to load PDF:', error)
       const errorMessage = error instanceof Error ? error.message : 'Failed to load PDF file'

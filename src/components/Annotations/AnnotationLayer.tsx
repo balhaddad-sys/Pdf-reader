@@ -1,5 +1,6 @@
-import { useRef, useCallback, useEffect, useState } from 'react'
+import { useRef, useCallback, useEffect, useState, useMemo } from 'react'
 import { useAnnotationStore } from '@/store/annotationStore'
+import { usePDFStore } from '@/store/pdfStore'
 
 interface AnnotationLayerProps {
   pageNumber: number
@@ -14,6 +15,15 @@ export default function AnnotationLayer({ pageNumber, scale }: AnnotationLayerPr
 
   const { activeTool, activeColor, getPageAnnotations, addAnnotation } = useAnnotationStore()
   const annotations = getPageAnnotations(pageNumber)
+  const pageInfos = usePDFStore((state) => state.pageInfos)
+
+  // Get actual page dimensions
+  const canvasSize = useMemo(() => {
+    const pageInfo = pageInfos.find((p) => p.pageNumber === pageNumber)
+    return pageInfo
+      ? { width: pageInfo.dimensions.width, height: pageInfo.dimensions.height }
+      : { width: 800, height: 1000 }
+  }, [pageInfos, pageNumber])
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     if (!activeTool || activeTool === 'note') return
@@ -109,7 +119,7 @@ export default function AnnotationLayer({ pageNumber, scale }: AnnotationLayerPr
   return (
     <div ref={layerRef} className={`absolute inset-0 ${activeTool ? 'cursor-crosshair' : 'pointer-events-none'}`}
          onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
-      <canvas ref={canvasRef} width={800 * scale} height={1000 * scale} className="absolute inset-0" />
+      <canvas ref={canvasRef} width={canvasSize.width * scale} height={canvasSize.height * scale} className="absolute inset-0" />
     </div>
   )
 }

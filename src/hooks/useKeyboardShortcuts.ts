@@ -23,14 +23,21 @@ export function useKeyboardShortcuts() {
       if (e.key === 'End' && document) { e.preventDefault(); setCurrentPage(document.numPages) }
       if (mod && (e.key === '=' || e.key === '+')) { e.preventDefault(); zoomIn() }
       if (mod && e.key === '-') { e.preventDefault(); zoomOut() }
-      if (e.key === 'r' && !mod) rotateClockwise()
+      if (e.key === 'r' && !mod) { e.preventDefault(); rotateClockwise() }
       if (mod && e.key === 'b') { e.preventDefault(); toggleSidebar() }
       if (mod && e.key === 'f') { e.preventDefault(); toggleSearch() }
-      if (e.key === 'h' && !mod) setActiveTool('highlight')
-      if (e.key === 'd' && !mod) setActiveTool('drawing')
-      if (e.key === 'n' && !mod) setActiveTool('note')
-      if (e.key === 'Escape') { setActiveTool(null); if (usePDFStore.getState().searchOpen) toggleSearch() }
-      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedAnnotationId) deleteAnnotation(selectedAnnotationId)
+      if (e.key === 'h' && !mod) { e.preventDefault(); setActiveTool('highlight') }
+      if (e.key === 'd' && !mod) { e.preventDefault(); setActiveTool('drawing') }
+      if (e.key === 'n' && !mod) { e.preventDefault(); setActiveTool('note') }
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setActiveTool(null)
+        if (usePDFStore.getState().searchOpen) toggleSearch()
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedAnnotationId) {
+        e.preventDefault()
+        deleteAnnotation(selectedAnnotationId)
+      }
     }
 
     window.addEventListener('keydown', handleKeyDown)
