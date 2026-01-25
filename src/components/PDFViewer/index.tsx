@@ -10,7 +10,7 @@ import { useSwipeGesture } from '@/hooks/useSwipeGesture'
 export default function PDFViewer() {
   const virtuosoRef = useRef<VirtuosoHandle>(null)
   const viewerRef = useRef<HTMLDivElement>(null)
-  const { document, scale, currentPage, setCurrentPage, loadDocument, viewMode, bookmarks } = usePDFStore()
+  const { document, scale, currentPage, setCurrentPage, loadDocument, viewMode, bookmarks, isLoading, error, clearError } = usePDFStore()
   const [pageFlipDirection, setPageFlipDirection] = useState<'next' | 'prev' | null>(null)
 
   const scrollToPage = useCallback(
@@ -71,6 +71,25 @@ export default function PDFViewer() {
 
   useSwipeGesture(viewerRef, handleSwipe)
 
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800">
+        <div className="text-center p-16 max-w-lg animate-fade-in">
+          <div className="mb-8">
+            <div className="animate-spin rounded-full h-24 w-24 mx-auto border-8 border-blue-500 dark:border-blue-400 border-t-transparent" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-3">
+            Loading PDF...
+          </h2>
+          <p className="text-lg text-gray-600 dark:text-gray-400">
+            Please wait while we process your document
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   if (!document) {
     return (
       <div
@@ -79,6 +98,38 @@ export default function PDFViewer() {
         onDragOver={(e) => e.preventDefault()}
       >
         <div className="text-center p-16 max-w-lg animate-fade-in">
+          {/* Error Message */}
+          {error && (
+            <div className="mb-8 p-4 bg-red-50 dark:bg-red-900/20 border-2 border-red-300 dark:border-red-700 rounded-lg">
+              <div className="flex items-start gap-3">
+                <svg
+                  className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                <div className="flex-1 text-left">
+                  <h3 className="font-semibold text-red-800 dark:text-red-200 mb-1">
+                    Failed to Load PDF
+                  </h3>
+                  <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+                  <button
+                    onClick={clearError}
+                    className="mt-3 text-sm font-medium text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200 underline"
+                  >
+                    Try again
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
           <div className="mb-8">
             <svg
               className="w-24 h-24 mx-auto text-blue-500 dark:text-blue-400"
