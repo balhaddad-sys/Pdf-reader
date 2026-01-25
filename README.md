@@ -70,6 +70,33 @@ npx http-server src -p 8080
 
 ---
 
+## 🌐 Live Demo & Deployment
+
+### Live Application
+**Access the live app:** https://balhaddad-sys.github.io/Pdf-reader/
+
+### Deploy Your Own
+
+#### Automatic GitHub Pages Deployment
+1. Fork or clone this repository
+2. Go to **Settings** → **Pages**
+3. Set source to **GitHub Actions**
+4. Push to `main` or `claude/vanilla-pdf-reader-1rUCT` branch
+5. Your app will be live at `https://[username].github.io/Pdf-reader/`
+
+#### Manual Deployment
+```bash
+# Build for production
+npm run build
+
+# Deploy the dist/ folder to any static host:
+# - Netlify, Vercel, AWS S3, etc.
+```
+
+**See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.**
+
+---
+
 ## 📖 How to Use
 
 ### 1. **Load a PDF**
