@@ -1,73 +1,117 @@
-# React + TypeScript + Vite
+# Professional PDF Reader
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A high-performance, feature-rich PDF reader built with React, TypeScript, and PDF.js. Optimized for viewing, annotating, and searching PDF documents in the browser.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **PDF Viewing**: Fast rendering with virtualized scrolling for large documents
+- **Navigation**: Page thumbnails, jump to page, keyboard shortcuts
+- **Zoom & Rotate**: Multiple zoom levels (50%-400%) and 90° rotation
+- **Full-Text Search**: Search across entire documents with match highlighting
+- **Annotations**:
+  - Highlighting
+  - Freehand drawing
+  - Sticky notes
+  - Rectangle annotations
+  - 6 color options
+  - Persistent storage (localStorage)
+- **Dark Mode**: Automatic system preference detection
+- **Keyboard Shortcuts**: Extensive keyboard navigation support
+- **Responsive**: Works on desktop and tablet devices
 
-## React Compiler
+## Keyboard Shortcuts
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Shortcut | Action |
+|----------|--------|
+| `Ctrl/Cmd + F` | Open search |
+| `Ctrl/Cmd + B` | Toggle sidebar |
+| `Ctrl/Cmd + +/-` | Zoom in/out |
+| `R` | Rotate page |
+| `H` | Highlight tool |
+| `D` | Drawing tool |
+| `N` | Note tool |
+| `Arrow Keys` | Navigate pages |
+| `PageUp/PageDown` | Previous/Next page |
+| `Home/End` | First/Last page |
+| `Esc` | Close panels |
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- React 19 + TypeScript
+- PDF.js (Mozilla's PDF rendering engine)
+- Virtuoso (Virtualized scrolling)
+- Zustand (State management)
+- Tailwind CSS 3 (Styling)
+- Lucide React (Icons)
+- Vite (Build tool)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Development
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+```bash
+# Install dependencies
+npm install
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+# Start development server
+npm run dev
+
+# Build for production
+npm run build
+
+# Preview production build
+npm run preview
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## GitHub Pages Deployment
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Automatic Deployment (Recommended)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1. **Enable GitHub Pages**:
+   - Go to your repository Settings
+   - Navigate to Pages (under "Code and automation")
+   - Set Source to "GitHub Actions"
+
+2. **Deploy**:
+   - Merge this branch to `main`
+   - GitHub Actions will automatically build and deploy
+   - Your app will be available at: `https://[username].github.io/Pdf-reader/`
+
+### Manual Deployment
+
+```bash
+# Build the project
+npm run build
+
+# The dist/ folder contains the built files
+# Deploy the dist/ folder to your hosting service
 ```
+
+## Configuration
+
+The application is configured for GitHub Pages deployment with the base URL `/Pdf-reader/`. If you're deploying elsewhere or renaming the repository:
+
+1. Update `vite.config.ts`:
+```typescript
+export default defineConfig({
+  base: '/your-repo-name/', // Change this
+  // ...
+})
+```
+
+2. Rebuild the application:
+```bash
+npm run build
+```
+
+## Browser Compatibility
+
+- Chrome/Edge 90+
+- Firefox 88+
+- Safari 14+
+
+## License
+
+MIT
+
+## Credits
+
+Built with [PDF.js](https://mozilla.github.io/pdf.js/) by Mozilla

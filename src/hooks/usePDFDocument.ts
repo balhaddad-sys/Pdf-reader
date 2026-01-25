@@ -2,7 +2,7 @@ import { useState, useCallback, useRef } from 'react'
 import * as pdfjsLib from 'pdfjs-dist'
 import type { PDFDocument, PageInfo } from '@/types/pdf'
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = `${import.meta.env.BASE_URL}pdf.worker.min.js`
+// Worker is configured in pdfStore.ts
 
 export function usePDFDocument() {
   const [document, setDocument] = useState<PDFDocument | null>(null)
