@@ -1620,6 +1620,46 @@ const elements = {
 
 let fabricCanvas = null;
 
+// ==================== FABRIC CANVAS HELPER ====================
+function ensureFabricCanvas(width, height) {
+    if (!fabricCanvas) {
+        fabricCanvas = new fabric.Canvas('fabric-canvas', {
+            isDrawingMode: false,
+            selection: true,
+            preserveObjectStacking: true
+        });
+        fabricCanvas.freeDrawingBrush.color = state.currentColor;
+        fabricCanvas.freeDrawingBrush.width = state.strokeWidth;
+        fabric.Object.prototype.set({
+            transparentCorners: false,
+            cornerColor: '#B8935C',
+            cornerStrokeColor: '#B8935C',
+            borderColor: '#B8935C',
+            cornerSize: 10,
+            padding: 5,
+            cornerStyle: 'circle'
+        });
+        // Attach event listeners
+        fabricCanvas.on('mouse:down', handleCanvasMouseDown);
+        fabricCanvas.on('object:added', onObjectAdded);
+        fabricCanvas.on('object:modified', onObjectModified);
+        fabricCanvas.on('object:removed', onObjectRemoved);
+        fabricCanvas.on('path:created', onPathCreated);
+    }
+    
+    if (width && height) {
+        fabricCanvas.setWidth(width);
+        fabricCanvas.setHeight(height);
+        fabricCanvas.calcOffset();
+    }
+    
+    return fabricCanvas;
+}
+
+function canResizeCanvas() {
+    return state.pdfDoc && fabricCanvas;
+}
+
 // ==================== INITIALIZATION ====================
 async function init() {
     await StorageService.init();
@@ -1630,22 +1670,8 @@ async function init() {
 }
 
 function initFabricCanvas() {
-    fabricCanvas = new fabric.Canvas('fabric-canvas', {
-        isDrawingMode: false,
-        selection: true,
-        preserveObjectStacking: true
-    });
-    fabricCanvas.freeDrawingBrush.color = state.currentColor;
-    fabricCanvas.freeDrawingBrush.width = state.strokeWidth;
-    fabric.Object.prototype.set({
-        transparentCorners: false,
-        cornerColor: '#B8935C',
-        cornerStrokeColor: '#B8935C',
-        borderColor: '#B8935C',
-        cornerSize: 10,
-        padding: 5,
-        cornerStyle: 'circle'
-    });
+    // Just ensure it exists - the helper will create it properly
+    ensureFabricCanvas();
 }
 
 // ==================== EVENT LISTENERS ====================
@@ -1692,11 +1718,7 @@ function setupEventListeners() {
     elements.searchPrev?.addEventListener('click', () => navigateSearchResults(-1));
     elements.searchNext?.addEventListener('click', () => navigateSearchResults(1));
     document.addEventListener('keydown', handleKeyboard);
-    fabricCanvas.on('mouse:down', handleCanvasMouseDown);
-    fabricCanvas.on('object:added', onObjectAdded);
-    fabricCanvas.on('object:modified', onObjectModified);
-    fabricCanvas.on('object:removed', onObjectRemoved);
-    fabricCanvas.on('path:created', onPathCreated);
+    // Fabric events are now attached in ensureFabricCanvas()
     elements.mobileSidebarToggle?.addEventListener('click', toggleMobileSidebar);
     elements.mobileOverlay?.addEventListener('click', closeMobilePanels);
     elements.pdfViewport?.addEventListener('touchstart', handleTouchStart, { passive: false });
@@ -2013,15 +2035,24 @@ async function renderPage(pageNum) {
     saveCurrentPageAnnotations();
     const page = await state.pdfDoc.getPage(pageNum);
     const viewport = page.getViewport({ scale: state.scale });
+    
+    // 1. PDF canvas
     const pdfCanvas = elements.pdfCanvas;
     const pdfCtx = pdfCanvas.getContext('2d');
     pdfCanvas.width = viewport.width;
     pdfCanvas.height = viewport.height;
     await page.render({ canvasContext: pdfCtx, viewport: viewport }).promise;
+    
+    // 2. Text layer
     await renderTextLayer(page, viewport);
-    fabricCanvas.setWidth(viewport.width);
-    fabricCanvas.setHeight(viewport.height);
+    
+    // 3. Fabric canvas (SAFE - ensures it exists)
+    const fc = ensureFabricCanvas(viewport.width, viewport.height);
+    
+    // 4. Load annotations
     await loadPageAnnotations(pageNum);
+    
+    // 5. Update UI
     elements.pageInput.value = pageNum;
     const zoomPercent = Math.round(state.scale * 100);
     elements.zoomDisplay.textContent = zoomPercent + '%';
@@ -2049,6 +2080,7 @@ function saveCurrentPageAnnotations() {
 }
 
 async function loadPageAnnotations(pageNum) {
+    if (!fabricCanvas) return;
     fabricCanvas.clear();
     if (state.annotations[pageNum]) {
         const denormalized = StorageService.denormalizeAnnotations(state.annotations[pageNum], state.scale);
@@ -2204,6 +2236,7 @@ function fitToPage() {
 function setTool(tool) {
     state.currentTool = tool;
     elements.toolBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.tool === tool));
+    if (!fabricCanvas) return;
     switch (tool) {
         case 'select': fabricCanvas.isDrawingMode = false; fabricCanvas.selection = true; fabricCanvas.defaultCursor = 'default'; break;
         case 'pen': fabricCanvas.isDrawingMode = true; fabricCanvas.freeDrawingBrush.color = state.currentColor; fabricCanvas.freeDrawingBrush.width = state.strokeWidth; break;
@@ -2215,22 +2248,23 @@ function setTool(tool) {
 }
 function setColor(color) {
     state.currentColor = color;
-    fabricCanvas.freeDrawingBrush.color = color;
+    if (fabricCanvas) fabricCanvas.freeDrawingBrush.color = color;
     elements.colorSwatches.forEach(swatch => swatch.classList.toggle('active', swatch.dataset.color === color));
 }
 function setHighlightColor(color) {
     state.highlightColor = color;
     elements.highlightSwatches.forEach(swatch => swatch.classList.toggle('active', swatch.dataset.color === color));
-    if (state.currentTool === 'highlight') fabricCanvas.freeDrawingBrush.color = color;
+    if (state.currentTool === 'highlight' && fabricCanvas) fabricCanvas.freeDrawingBrush.color = color;
 }
 function setStrokeWidth(width) {
     state.strokeWidth = width;
-    fabricCanvas.freeDrawingBrush.width = width;
+    if (fabricCanvas) fabricCanvas.freeDrawingBrush.width = width;
     elements.strokeBtns.forEach(btn => btn.classList.toggle('active', parseInt(btn.dataset.width) === width));
 }
 
 // ==================== CANVAS INTERACTIONS ====================
 function handleCanvasMouseDown(opt) {
+    if (!fabricCanvas) return;
     const pointer = fabricCanvas.getPointer(opt.e);
     if (state.currentTool === 'text') addTextComment(pointer.x, pointer.y);
     else if (state.currentTool === 'rectangle') addRectangle(pointer.x, pointer.y);
@@ -2260,6 +2294,7 @@ function addRectangle(x, y) {
 
 // ==================== ACTIONS ====================
 function deleteSelectedObject() {
+    if (!fabricCanvas) return;
     const activeObject = fabricCanvas.getActiveObject();
     if (activeObject) {
         pushToUndoStack({ type: 'remove', objectId: activeObject.id || generateId(), objectData: activeObject.toJSON(['id', 'isComment', 'commentPage', 'anchorRect']), page: state.currentPage });
@@ -2267,6 +2302,7 @@ function deleteSelectedObject() {
     }
 }
 function clearCurrentPage() {
+    if (!fabricCanvas) return;
     if (confirm('Clear all annotations on this page?')) {
         fabricCanvas.getObjects().forEach(obj => {
             pushToUndoStack({ type: 'remove', objectId: obj.id || generateId(), objectData: obj.toJSON(['id', 'isComment', 'commentPage', 'anchorRect']), page: state.currentPage });
