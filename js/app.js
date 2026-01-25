@@ -142,7 +142,7 @@ function setupEventListeners() {
     elements.openFileLibraryBtn?.addEventListener('click', () => elements.fileInput.click());
     elements.librarySearch?.addEventListener('input', debounce(filterLibrary, 300));
     elements.tabBtns?.forEach(btn => btn.addEventListener('click', () => filterByTab(btn.dataset.filter)));
-    elements.fileInput.addEventListener('change', handleFileSelect);
+    elements.fileInput?.addEventListener('change', handleFileSelect);
     elements.backToLibrary?.addEventListener('click', goToLibrary);
     elements.prevPage.addEventListener('click', () => changePage(-1));
     elements.nextPage.addEventListener('click', () => changePage(1));
