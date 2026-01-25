@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Premium PDF Reader with annotations, highlighting, and document management. All documents stay on your device.">
+    <meta name="theme-color" content="#1A1917">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <title>Compliance — Document Reader</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B8935C' stroke-width='2'%3E%3Cpath d='M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3C/svg%3E">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+/* ============================================
+   COMPLIANCE PDF READER - PREMIUM STYLES
+   ============================================ */
+
+:root {
+    --paper-white: #FDFCF9;
+    --paper-cream: #FAF8F3;
+    --paper-warm: #F7F4ED;
+    --paper-edge: #E8E4DB;
+    --ink-black: #1A1917;
+    --ink-dark: #2C2A26;
+    --ink-medium: #4A4843;
+    --ink-light: #6B6860;
+    --gold-rich: #B8935C;
+    --gold-muted: #D4C4A8;
+    --burgundy: #7A3B3B;
+    --navy: #2A3F5F;
+    --forest: #3B5A4A;
+    --chrome-dark: #1A1917;
+    --chrome-medium: #2C2A26;
+    --chrome-light: #3D3A34;
+    --chrome-border: #4A4843;
+    --danger: #C53030;
+    --danger-light: #FC8181;
+    --success: #2F855A;
+    --info: #2B6CB0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+    font-family: 'Source Sans 3', -apple-system, sans-serif;
+    background: var(--chrome-dark);
+    color: var(--paper-cream);
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==================== LIBRARY VIEW ==================== */
+.library-view {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: linear-gradient(180deg, var(--chrome-dark) 0%, #252320 100%);
+}
+
+.library-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--chrome-border);
+    flex-shrink: 0;
+}
+
+.library-actions { display: flex; align-items: center; gap: 16px; }
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--chrome-medium);
+    border: 1px solid var(--chrome-border);
+    border-radius: 8px;
+    min-width: 280px;
+}
+
+.search-box svg { width: 18px; height: 18px; color: var(--ink-light); flex-shrink: 0; }
+
+.search-box input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--paper-cream);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.search-box input::placeholder { color: var(--ink-light); }
+
+.library-content { flex: 1; overflow-y: auto; padding: 24px 32px; }
+
+.library-tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+
+.tab-btn {
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--chrome-border);
+    color: var(--ink-light);
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+
+.tab-btn:hover { border-color: var(--ink-light); color: var(--paper-cream); }
+.tab-btn.active { background: rgba(184, 147, 92, 0.15); border-color: var(--gold-rich); color: var(--gold-rich); }
+
+.document-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+
+.document-card {
+    display: flex;
+    gap: 16px;
+    padding: 16px;
+    background: var(--chrome-medium);
+    border: 1px solid var(--chrome-border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.document-card:hover { border-color: var(--gold-rich); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+.document-thumbnail {
+    width: 64px;
+    height: 80px;
+    background: var(--paper-warm);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.document-thumbnail svg { width: 32px; height: 32px; color: var(--ink-light); }
+
+.annotation-badge {
+    position: absolute;
+    bottom: -6px;
+    right: -6px;
+    padding: 2px 6px;
+    background: var(--gold-rich);
+    color: var(--ink-black);
+    font-size: 0.6rem;
+    font-weight: 600;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.document-info { flex: 1; min-width: 0; }
+
+.document-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--paper-cream);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.document-meta { display: flex; gap: 8px; font-size: 0.75rem; color: var(--ink-light); margin-bottom: 4px; }
+.document-date { font-size: 0.7rem; color: var(--ink-light); }
+
+.document-actions { display: flex; flex-direction: column; gap: 8px; opacity: 0; transition: opacity 0.2s; }
+.document-card:hover .document-actions { opacity: 1; }
+
+.library-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 60vh;
+    text-align: center;
+}
+
+.library-empty-icon { width: 100px; height: 100px; margin-bottom: 24px; stroke: var(--ink-light); stroke-width: 1; }
+
+.library-empty h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    color: var(--paper-cream);
+    margin-bottom: 8px;
+}
+
+.library-empty p { font-size: 1rem; color: var(--ink-light); margin-bottom: 8px; }
+
+.privacy-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem !important;
+    color: var(--gold-muted) !important;
+    margin-top: 16px;
+}
+
+/* ==================== READER VIEW ==================== */
+.reader-view { display: flex; flex-direction: column; height: 100%; }
+
+/* ==================== HEADER ==================== */
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    height: 56px;
+    background: var(--chrome-dark);
+    border-bottom: 1px solid var(--chrome-border);
+    flex-shrink: 0;
+}
+
+.header-left { display: flex; align-items: center; gap: 12px; }
+.document-title { display: flex; flex-direction: column; }
+
+.title-text {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--paper-cream);
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.save-indicator {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.7rem;
+    color: var(--gold-muted);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.save-indicator.visible { opacity: 1; }
+
+.brand { display: flex; align-items: baseline; gap: 12px; }
+
+.brand-name {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--gold-rich);
+}
+
+.brand-tagline {
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+}
+
+.header-actions { display: flex; gap: 8px; }
+
+/* ==================== BUTTONS ==================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--chrome-border);
+    color: var(--paper-cream);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+}
+
+.btn:hover { background: var(--chrome-light); border-color: var(--ink-light); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-primary { background: var(--gold-rich); border-color: var(--gold-rich); color: var(--ink-black); }
+.btn-primary:hover { background: var(--gold-muted); border-color: var(--gold-muted); }
+
+.btn-danger { border-color: var(--danger); color: var(--danger-light); }
+.btn-danger:hover { background: var(--danger); color: white; }
+
+.btn-icon { padding: 8px; border-radius: 6px; }
+.btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+.btn-sm.btn-icon { padding: 6px; }
+
+.btn svg { width: 16px; height: 16px; }
+.btn-icon svg { width: 18px; height: 18px; }
+
+.btn.active { background: rgba(184, 147, 92, 0.15); border-color: var(--gold-rich); color: var(--gold-rich); }
+.btn-label { margin-left: 4px; }
+
+/* ==================== EXPORT DROPDOWN ==================== */
+.export-dropdown { position: relative; }
+.dropdown-arrow { margin-left: 4px; }
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 4px;
+    min-width: 220px;
+    background: var(--chrome-medium);
+    border: 1px solid var(--chrome-border);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 100;
+    overflow: hidden;
+}
+
+.dropdown-menu.visible { display: block; }
+
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    background: transparent;
+    border: none;
+    color: var(--paper-cream);
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s;
+}
+
+.dropdown-item:hover { background: var(--chrome-light); }
+.dropdown-item svg { width: 18px; height: 18px; color: var(--ink-light); }
+
+/* ==================== SEARCH BAR ==================== */
+.search-bar {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    background: var(--chrome-medium);
+    border-bottom: 1px solid var(--chrome-border);
+}
+
+.search-bar.visible { display: flex; }
+
+.search-input-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--chrome-dark);
+    border: 1px solid var(--chrome-border);
+    border-radius: 6px;
+}
+
+.search-input-wrapper svg { width: 16px; height: 16px; color: var(--ink-light); flex-shrink: 0; }
+
+.search-input-wrapper input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--paper-cream);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.search-results-count { font-size: 0.8rem; color: var(--ink-light); white-space: nowrap; }
+.search-nav { display: flex; gap: 4px; }
+
+/* ==================== LAYOUT ==================== */
+.app-body { display: flex; flex: 1; overflow: hidden; }
+
+/* ==================== THUMBNAIL PANEL ==================== */
+.thumbnail-panel {
+    width: 160px;
+    background: var(--chrome-medium);
+    border-right: 1px solid var(--chrome-border);
+    display: none;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.thumbnail-panel.visible { display: flex; }
+
+.thumbnail-header { padding: 12px 16px; border-bottom: 1px solid var(--chrome-border); }
+
+.thumbnail-header h4 {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-light);
+}
+
+.thumbnail-list { flex: 1; overflow-y: auto; padding: 12px; }
+
+.thumbnail-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+}
+
+.thumbnail-item:hover { background: var(--chrome-light); }
+.thumbnail-item.active { background: rgba(184, 147, 92, 0.15); border-color: var(--gold-rich); }
+
+.thumbnail-canvas-wrapper {
+    width: 100%;
+    background: white;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.thumbnail-canvas { display: block; width: 100%; height: auto; }
+.thumbnail-number { font-size: 0.7rem; color: var(--ink-light); margin-top: 6px; }
+
+/* ==================== SIDEBAR ==================== */
+.sidebar {
+    width: 260px;
+    background: var(--chrome-medium);
+    border-right: 1px solid var(--chrome-border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+}
+
+.sidebar-section { padding: 20px; border-bottom: 1px solid var(--chrome-border); }
+
+.section-title {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 14px;
+}
+
+.tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+.tool-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ink-light);
+    font-size: 0.7rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+}
+
+.tool-btn svg { width: 20px; height: 20px; }
+.tool-btn:hover { background: var(--chrome-light); color: var(--paper-cream); }
+.tool-btn.active { background: rgba(184, 147, 92, 0.15); border-color: var(--gold-rich); color: var(--gold-rich); }
+
+.color-palette { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.color-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.color-swatch:hover { transform: scale(1.1); }
+.color-swatch.active { border-color: var(--paper-cream); box-shadow: 0 0 0 2px var(--chrome-dark); }
+
+.stroke-options { display: flex; gap: 6px; }
+
+.stroke-btn {
+    flex: 1;
+    padding: 8px;
+    background: transparent;
+    border: 1px solid var(--chrome-border);
+    color: var(--ink-light);
+    font-size: 0.75rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+}
+
+.stroke-btn:hover { border-color: var(--ink-light); color: var(--paper-cream); }
+.stroke-btn.active { border-color: var(--gold-rich); color: var(--gold-rich); }
+
+.action-buttons { display: flex; gap: 8px; }
+.btn-action { flex: 1; justify-content: center; }
+.btn-action svg { width: 14px; height: 14px; }
+
+/* ==================== MAIN CONTENT ==================== */
+.main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: var(--chrome-medium);
+    border-bottom: 1px solid var(--chrome-border);
+    flex-shrink: 0;
+}
+
+.toolbar-group { display: flex; align-items: center; gap: 12px; }
+.page-nav { display: flex; align-items: center; gap: 6px; }
+
+.nav-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--chrome-border);
+    color: var(--ink-light);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+}
+
+.nav-btn:hover:not(:disabled) { border-color: var(--gold-rich); color: var(--gold-rich); }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-btn svg { width: 16px; height: 16px; }
+
+.page-indicator { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--ink-light); }
+
+.page-input {
+    width: 44px;
+    padding: 4px 8px;
+    background: var(--chrome-dark);
+    border: 1px solid var(--chrome-border);
+    color: var(--paper-cream);
+    font-size: 0.85rem;
+    text-align: center;
+    border-radius: 4px;
+}
+
+.zoom-controls { display: flex; align-items: center; gap: 8px; }
+
+.zoom-slider {
+    width: 80px;
+    height: 4px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--chrome-border);
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.zoom-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    background: var(--gold-rich);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.zoom-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--chrome-border);
+    color: var(--ink-light);
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.zoom-btn:hover { border-color: var(--gold-rich); color: var(--gold-rich); }
+
+.zoom-display { min-width: 50px; text-align: center; font-size: 0.8rem; color: var(--ink-light); }
+
+.fit-btn {
+    padding: 6px 12px;
+    background: transparent;
+    border: 1px solid var(--chrome-border);
+    color: var(--ink-light);
+    font-size: 0.75rem;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.fit-btn:hover { border-color: var(--gold-rich); color: var(--gold-rich); }
+
+/* ==================== PDF VIEWPORT ==================== */
+.pdf-viewport {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    justify-content: center;
+    padding: 32px;
+    background: radial-gradient(ellipse at center, #2A2826 0%, #1A1917 100%);
+}
+
+.pdf-viewport.drag-over { background: radial-gradient(ellipse at center, #3A3836 0%, #2A2927 100%); }
+
+.document-container { position: relative; display: none; }
+
+.paper-frame {
+    position: relative;
+    background: var(--paper-white);
+    box-shadow:
+        inset 0 0 60px rgba(0,0,0,0.02),
+        0 1px 1px rgba(0,0,0,0.08),
+        0 2px 2px rgba(0,0,0,0.06),
+        0 4px 4px rgba(0,0,0,0.05),
+        0 8px 16px rgba(0,0,0,0.15),
+        0 16px 32px rgba(0,0,0,0.1),
+        0 32px 64px rgba(0,0,0,0.08);
+}
+
+.paper-frame::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 100;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    mix-blend-mode: multiply;
+}
+
+.paper-frame::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 101;
+    box-shadow: inset 0 0 1px rgba(0,0,0,0.1);
+}
+
+#pdf-canvas { display: block; }
+#fabric-canvas { position: absolute !important; top: 0; left: 0; }
+.canvas-container { position: absolute !important; top: 0; left: 0; }
+
+.text-layer {
+    position: absolute;
+    top: 0; left: 0;
+    overflow: hidden;
+    opacity: 0.2;
+    line-height: 1.0;
+    pointer-events: none;
+}
+
+.text-layer > span {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    transform-origin: 0% 0%;
+}
+
+.text-layer ::selection { background: rgba(184, 147, 92, 0.3); }
+
+/* ==================== COMMENTS PANEL ==================== */
+.comments-panel {
+    width: 300px;
+    background: var(--paper-warm);
+    border-left: 1px solid var(--paper-edge);
+    display: none;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.comments-panel.visible { display: flex; }
+
+.comments-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--paper-edge);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.comments-header h3 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--ink-dark);
+}
+
+.close-panel { background: none; border: none; color: var(--ink-light); cursor: pointer; }
+.close-panel:hover { color: var(--ink-dark); }
+
+.comments-list { flex: 1; overflow-y: auto; padding: 16px; }
+
+.no-comments { text-align: center; color: var(--ink-light); font-size: 0.9rem; padding: 40px 20px; }
+
+.comment-item {
+    background: white;
+    border: 1px solid var(--paper-edge);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.comment-item:hover { border-color: var(--gold-rich); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+.comment-page {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--gold-rich);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+}
+
+.comment-text { font-size: 0.9rem; color: var(--ink-dark); line-height: 1.5; }
+
+/* ==================== MODALS ==================== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.modal.visible { display: flex; }
+
+.modal-content {
+    background: var(--chrome-medium);
+    border: 1px solid var(--chrome-border);
+    border-radius: 12px;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.4);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--chrome-border);
+}
+
+.modal-header h3 { font-size: 1.1rem; font-weight: 500; color: var(--paper-cream); }
+
+.close-modal { background: none; border: none; color: var(--ink-light); cursor: pointer; }
+.close-modal:hover { color: var(--paper-cream); }
+
+.modal-body { padding: 20px; color: var(--paper-cream); font-size: 0.95rem; line-height: 1.6; }
+.modal-body .text-muted { color: var(--ink-light); font-size: 0.85rem; margin-top: 8px; }
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 20px;
+    border-top: 1px solid var(--chrome-border);
+}
+
+/* ==================== TOASTS ==================== */
+.toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--chrome-medium);
+    border: 1px solid var(--chrome-border);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    animation: toast-slide-in 0.3s ease;
+}
+
+@keyframes toast-slide-in {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.toast-fade-out { animation: toast-slide-out 0.3s ease forwards; }
+
+@keyframes toast-slide-out {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(100%); opacity: 0; }
+}
+
+.toast-success { border-left: 4px solid var(--success); }
+.toast-error { border-left: 4px solid var(--danger); }
+.toast-info { border-left: 4px solid var(--info); }
+
+.toast-message { font-size: 0.9rem; color: var(--paper-cream); }
+
+.toast-close {
+    background: none;
+    border: none;
+    color: var(--ink-light);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.toast-close:hover { color: var(--paper-cream); }
+
+/* ==================== SCROLLBAR ==================== */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+::-webkit-scrollbar-thumb { background: var(--chrome-border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-light); }
+
+/* ==================== MOBILE ==================== */
+.mobile-sidebar-toggle {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 56px;
+    height: 56px;
+    background: var(--gold-rich);
+    border: none;
+    border-radius: 50%;
+    color: var(--ink-black);
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+
+.mobile-sidebar-toggle:active { transform: scale(0.95); }
+.mobile-sidebar-toggle svg { width: 24px; height: 24px; }
+
+.mobile-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+}
+
+.mobile-overlay.visible { display: block; }
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 1024px) {
+    .library-header { padding: 12px 16px; }
+    .library-content { padding: 16px; }
+    .search-box { min-width: 200px; }
+    .document-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .app-header { padding: 0 12px; height: 56px; }
+    .brand-tagline { display: none; }
+    .btn-label { display: none; }
+    
+    .sidebar {
+        position: fixed;
+        left: -280px;
+        top: 56px;
+        bottom: 0;
+        width: 280px;
+        z-index: 1000;
+        transition: left 0.3s ease;
+        box-shadow: 4px 0 12px rgba(0,0,0,0.3);
+    }
+    
+    .sidebar.visible { left: 0; }
+    .mobile-sidebar-toggle { display: flex; }
+    
+    .thumbnail-panel {
+        position: fixed;
+        left: -180px;
+        top: 56px;
+        bottom: 0;
+        width: 160px;
+        z-index: 1000;
+        transition: left 0.3s ease;
+        box-shadow: 4px 0 12px rgba(0,0,0,0.3);
+    }
+    
+    .thumbnail-panel.visible { left: 0; }
+    
+    .comments-panel {
+        position: fixed;
+        right: -320px;
+        top: 56px;
+        bottom: 0;
+        z-index: 1000;
+        transition: right 0.3s ease;
+        box-shadow: -4px 0 12px rgba(0,0,0,0.3);
+    }
+    
+    .comments-panel.visible { right: 0; }
+    
+    .toolbar { flex-wrap: wrap; padding: 8px 12px; gap: 8px; }
+    .fit-btn { padding: 4px 8px; font-size: 0.7rem; }
+    .page-input { width: 36px; font-size: 0.8rem; }
+    .pdf-viewport { padding: 16px; }
+    .zoom-slider { display: none; }
+}
+
+@media (max-width: 768px) {
+    .library-header { flex-direction: column; gap: 12px; align-items: stretch; }
+    .library-actions { justify-content: space-between; }
+    .search-box { min-width: 0; flex: 1; }
+    .document-grid { grid-template-columns: 1fr; }
+    .document-card { padding: 12px; }
+    .document-thumbnail { width: 48px; height: 60px; }
+    
+    .app-header { height: 52px; padding: 0 8px; }
+    .header-actions .btn:not(.btn-primary):not(.btn-icon) { display: none; }
+    .title-text { max-width: 140px; font-size: 0.8rem; }
+    
+    .toolbar { padding: 6px 8px; }
+    .page-nav { gap: 4px; }
+    .nav-btn { width: 28px; height: 28px; }
+    .nav-btn svg { width: 14px; height: 14px; }
+    .page-input { width: 32px; padding: 3px 6px; font-size: 0.75rem; }
+    .zoom-btn { width: 24px; height: 24px; font-size: 0.9rem; }
+    .zoom-display { min-width: 40px; font-size: 0.75rem; }
+    .fit-btn { display: none; }
+    
+    .pdf-viewport { padding: 12px; }
+    
+    .sidebar { width: 100%; left: -100%; max-width: 320px; }
+    .comments-panel { width: 100%; right: -100%; max-width: 320px; }
+    
+    .mobile-sidebar-toggle { bottom: 16px; left: 16px; width: 52px; height: 52px; }
+    
+    .search-bar { flex-wrap: wrap; }
+    .search-input-wrapper { flex: 1 1 100%; order: 1; }
+    .search-nav { order: 2; }
+    
+    .toast-container { bottom: 80px; right: 16px; left: 16px; }
+    .toast { width: 100%; }
+}
+
+@media (max-width: 480px) {
+    .library-header { padding: 12px; }
+    .brand-name { font-size: 1.1rem; }
+    .btn-primary { padding: 6px 12px; font-size: 0.8rem; }
+    
+    .app-header { height: 48px; }
+    .title-text { max-width: 100px; }
+    
+    .toolbar { padding: 4px 6px; }
+    .nav-btn { width: 26px; height: 26px; }
+    .page-input { width: 28px; font-size: 0.7rem; }
+    .zoom-btn { width: 22px; height: 22px; }
+    .zoom-display { font-size: 0.7rem; min-width: 35px; }
+    
+    .pdf-viewport { padding: 8px; }
+    .mobile-sidebar-toggle { width: 48px; height: 48px; bottom: 12px; left: 12px; }
+    .mobile-sidebar-toggle svg { width: 20px; height: 20px; }
+}
+
+@media (max-width: 768px) and (orientation: landscape) {
+    .app-header { height: 44px; }
+    .toolbar { padding: 4px 8px; }
+    .pdf-viewport { padding: 8px; }
+    .sidebar { top: 44px; }
+    .comments-panel { top: 44px; }
+    .thumbnail-panel { top: 44px; }
+}
+
+@media (max-width: 768px) {
+    .tool-btn, .nav-btn, .zoom-btn, .fit-btn, .btn {
+        -webkit-user-select: none;
+        user-select: none;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+</style>
+</head>
+<body>
+    <!-- Hidden file input for PDF selection -->
+    <input type="file" id="file-input" accept=".pdf,application/pdf,application/x-pdf,application/octet-stream" style="display: none;">
+
+    <!-- LIBRARY VIEW (shown when no document is open) -->
+    <div class="library-view" id="library-view">
+        <header class="library-header">
+            <div class="brand">
+                <span class="brand-name">Compliance</span>
+                <span class="brand-tagline">Document Reader</span>
+            </div>
+            <div class="library-actions">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="library-search" placeholder="Search documents...">
+                </div>
+                <button class="btn btn-primary" id="open-file-library-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    Add Document
+                </button>
+            </div>
+        </header>
+
+        <div class="library-content">
+            <div class="library-tabs">
+                <button class="tab-btn active" data-filter="all">All Documents</button>
+                <button class="tab-btn" data-filter="recent">Recent</button>
+                <button class="tab-btn" data-filter="annotated">Annotated</button>
+            </div>
+            <div class="document-grid" id="document-grid"></div>
+            <div class="library-empty" id="library-empty">
+                <svg class="library-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="12" y1="18" x2="12" y2="12"/>
+                    <line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+                <h2>Your Document Library</h2>
+                <p>Drop a PDF here or click "Add Document" to get started</p>
+                <p class="privacy-note">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0110 0v4"/>
+                    </svg>
+                    All documents stay on this device. Nothing is uploaded.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- READER VIEW -->
+    <div class="reader-view" id="reader-view" style="display: none;">
+        <header class="app-header">
+            <div class="header-left">
+                <button class="btn btn-icon" id="back-to-library" title="Back to Library">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <div class="document-title" id="document-title">
+                    <span class="title-text">Untitled Document</span>
+                    <span class="save-indicator" id="save-indicator">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <path d="M20 6L9 17l-5-5"/>
+                        </svg>
+                        Saved
+                    </span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-icon" id="toggle-thumbnails" title="Toggle Thumbnails">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+                    </svg>
+                </button>
+                <button class="btn btn-icon" id="toggle-search" title="Search in Document">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                </button>
+                <button class="btn" id="toggle-comments-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+                    </svg>
+                    <span class="btn-label">Comments</span>
+                </button>
+                <div class="export-dropdown">
+                    <button class="btn btn-primary" id="export-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        <span class="btn-label">Export</span>
+                        <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-menu" id="export-menu">
+                        <button class="dropdown-item" data-export="pdf">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                            Export Annotated PDF
+                        </button>
+                        <button class="dropdown-item" data-export="annotations">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+                            </svg>
+                            Export Annotations (JSON)
+                        </button>
+                        <button class="dropdown-item" data-export="comments">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+                            </svg>
+                            Export Comments (CSV)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="search-bar" id="search-bar">
+            <div class="search-input-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+                </svg>
+                <input type="text" id="document-search" placeholder="Search in document...">
+            </div>
+            <span class="search-results-count" id="search-results-count"></span>
+            <div class="search-nav">
+                <button class="btn btn-icon btn-sm" id="search-prev" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button class="btn btn-icon btn-sm" id="search-next" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            </div>
+            <button class="btn btn-icon btn-sm" id="close-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <div class="app-body">
+            <aside class="thumbnail-panel" id="thumbnail-panel">
+                <div class="thumbnail-header"><h4>Pages</h4></div>
+                <div class="thumbnail-list" id="thumbnail-list"></div>
+            </aside>
+
+            <aside class="sidebar" id="sidebar">
+                <section class="sidebar-section">
+                    <h4 class="section-title">Tools</h4>
+                    <div class="tool-grid">
+                        <button class="tool-btn active" data-tool="select" title="Select (V)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+                            Select
+                        </button>
+                        <button class="tool-btn" data-tool="pen" title="Pen (P)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
+                            Pen
+                        </button>
+                        <button class="tool-btn" data-tool="highlight" title="Highlight (H)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 01-2.8 0l-5.2-5.2a2 2 0 010-2.8L14 4"/></svg>
+                            Highlight
+                        </button>
+                        <button class="tool-btn" data-tool="comment" title="Comment">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                            Comment
+                        </button>
+                        <button class="tool-btn" data-tool="rectangle" title="Rectangle (R)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
+                            Rectangle
+                        </button>
+                        <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16a1.414 1.414 0 010-2l9-9 7 7-6 8z"/><path d="M6.5 13.5L11 18"/></svg>
+                            Eraser
+                        </button>
+                    </div>
+                </section>
+                <section class="sidebar-section">
+                    <h4 class="section-title">Color</h4>
+                    <div class="color-palette">
+                        <button class="color-swatch active" data-color="#1A1917" style="background:#1A1917"></button>
+                        <button class="color-swatch" data-color="#7A3B3B" style="background:#7A3B3B"></button>
+                        <button class="color-swatch" data-color="#2A3F5F" style="background:#2A3F5F"></button>
+                        <button class="color-swatch" data-color="#3B5A4A" style="background:#3B5A4A"></button>
+                        <button class="color-swatch" data-color="#B8935C" style="background:#B8935C"></button>
+                    </div>
+                </section>
+                <section class="sidebar-section">
+                    <h4 class="section-title">Highlight</h4>
+                    <div class="color-palette">
+                        <button class="color-swatch highlight-color active" data-color="rgba(255,230,102,0.45)" style="background:rgba(255,230,102,0.7)"></button>
+                        <button class="color-swatch highlight-color" data-color="rgba(102,255,178,0.45)" style="background:rgba(102,255,178,0.7)"></button>
+                        <button class="color-swatch highlight-color" data-color="rgba(102,178,255,0.45)" style="background:rgba(102,178,255,0.7)"></button>
+                        <button class="color-swatch highlight-color" data-color="rgba(255,102,178,0.45)" style="background:rgba(255,102,178,0.7)"></button>
+                    </div>
+                </section>
+                <section class="sidebar-section">
+                    <h4 class="section-title">Stroke Width</h4>
+                    <div class="stroke-options">
+                        <button class="stroke-btn" data-width="2">Fine</button>
+                        <button class="stroke-btn active" data-width="4">Medium</button>
+                        <button class="stroke-btn" data-width="8">Bold</button>
+                    </div>
+                </section>
+                <section class="sidebar-section">
+                    <h4 class="section-title">Actions</h4>
+                    <div class="action-buttons">
+                        <button class="btn btn-action" id="undo-btn" disabled title="Undo (Ctrl+Z)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"/></svg>
+                            Undo
+                        </button>
+                        <button class="btn btn-action" id="redo-btn" disabled title="Redo (Ctrl+Y)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 019-9 9 9 0 016 2.3l3 2.7"/></svg>
+                            Redo
+                        </button>
+                    </div>
+                    <button class="btn" id="delete-selected" style="width:100%;margin-top:8px">Delete Selected</button>
+                    <button class="btn btn-danger" id="clear-page" style="width:100%;margin-top:8px">Clear Page</button>
+                </section>
+            </aside>
+
+            <main class="main-content">
+                <div class="toolbar">
+                    <div class="toolbar-group">
+                        <div class="page-nav">
+                            <button class="nav-btn" id="prev-page" disabled title="Previous Page">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                            </button>
+                            <div class="page-indicator">
+                                <input type="number" class="page-input" id="page-input" value="1" min="1">
+                                <span>of <span id="total-pages">—</span></span>
+                            </div>
+                            <button class="nav-btn" id="next-page" disabled title="Next Page">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="fit-btn" id="fit-width" title="Fit Width">Fit Width</button>
+                        <button class="fit-btn" id="fit-page" title="Fit Page">Fit Page</button>
+                        <div class="zoom-controls">
+                            <button class="zoom-btn" id="zoom-out" title="Zoom Out">−</button>
+                            <input type="range" class="zoom-slider" id="zoom-slider" min="50" max="400" value="150">
+                            <span class="zoom-display" id="zoom-display">100%</span>
+                            <button class="zoom-btn" id="zoom-in" title="Zoom In">+</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="pdf-viewport" id="pdf-viewport">
+                    <div class="document-container" id="document-container">
+                        <div class="paper-frame" id="paper-frame">
+                            <canvas id="pdf-canvas"></canvas>
+                            <div class="text-layer" id="text-layer"></div>
+                            <canvas id="fabric-canvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <aside class="comments-panel" id="comments-panel">
+                <div class="comments-header">
+                    <h3>Comments</h3>
+                    <button class="close-panel" id="close-comments" title="Close">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="comments-list" id="comments-list"><div class="no-comments">No comments yet</div></div>
+            </aside>
+        </div>
+    </div>
+
+    <button class="mobile-sidebar-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+    </button>
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="modal" id="error-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="error-title">Error</h3>
+                <button class="close-modal" id="close-error-modal">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="error-message"></div>
+            <div class="modal-footer"><button class="btn btn-primary" id="error-ok-btn">OK</button></div>
+        </div>
+    </div>
+
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Delete Document</h3>
+                <button class="close-modal" id="close-delete-modal">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete "<span id="delete-doc-name"></span>"?</p>
+                <p class="text-muted">This action cannot be undone. All annotations will be lost.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="cancel-delete-btn">Cancel</button>
+                <button class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// ============================================
+// STORAGE SERVICE - IndexedDB Persistence Layer
+// ============================================
+
+const StorageService = (function() {
+    const DB_NAME = 'ComplianceDocumentReader';
+    const DB_VERSION = 1;
+    let db = null;
+
+    // ==================== DATABASE SETUP ====================
+    
+    async function initDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+                db = request.result;
+                resolve(db);
+            };
+
+            request.onupgradeneeded = (event) => {
+                const database = event.target.result;
+
+                // Documents store - stores PDF metadata and blob
+                if (!database.objectStoreNames.contains('documents')) {
+                    const docStore = database.createObjectStore('documents', { keyPath: 'id' });
+                    docStore.createIndex('filename', 'filename', { unique: false });
+                    docStore.createIndex('lastOpened', 'lastOpened', { unique: false });
+                    docStore.createIndex('createdAt', 'createdAt', { unique: false });
+                }
+
+                // Annotations store - stores per-page annotations
+                if (!database.objectStoreNames.contains('annotations')) {
+                    const annotStore = database.createObjectStore('annotations', { keyPath: 'id' });
+                    annotStore.createIndex('docId', 'docId', { unique: false });
+                    annotStore.createIndex('pageNum', 'pageNum', { unique: false });
+                }
+
+                // ViewerState store - stores last position, zoom, etc.
+                if (!database.objectStoreNames.contains('viewerState')) {
+                    database.createObjectStore('viewerState', { keyPath: 'docId' });
+                }
+
+                // UndoHistory store - stores undo/redo stacks
+                if (!database.objectStoreNames.contains('undoHistory')) {
+                    database.createObjectStore('undoHistory', { keyPath: 'docId' });
+                }
+            };
+        });
+    }
+
+    // ==================== DOCUMENT HASHING ====================
+    
+    async function computeHash(arrayBuffer) {
+        const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // ==================== DOCUMENT OPERATIONS ====================
+    
+    async function saveDocument(file, arrayBuffer) {
+        const hash = await computeHash(arrayBuffer);
+        const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
+        
+        const doc = {
+            id: hash,
+            filename: file.name,
+            size: file.size,
+            blob: blob,
+            pageCount: 0, // Will be updated after PDF loads
+            createdAt: new Date().toISOString(),
+            lastOpened: new Date().toISOString(),
+            hasAnnotations: false
+        };
+
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['documents'], 'readwrite');
+            const store = tx.objectStore('documents');
+            
+            // Check if document already exists
+            const getRequest = store.get(hash);
+            
+            getRequest.onsuccess = () => {
+                if (getRequest.result) {
+                    // Document exists, update lastOpened
+                    const existingDoc = getRequest.result;
+                    existingDoc.lastOpened = new Date().toISOString();
+                    store.put(existingDoc);
+                    resolve({ doc: existingDoc, isNew: false });
+                } else {
+                    // New document
+                    store.add(doc);
+                    resolve({ doc, isNew: true });
+                }
+            };
+
+            tx.onerror = () => reject(tx.error);
+        });
+    }
+
+    async function updateDocumentMeta(docId, updates) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['documents'], 'readwrite');
+            const store = tx.objectStore('documents');
+            const getRequest = store.get(docId);
+
+            getRequest.onsuccess = () => {
+                const doc = getRequest.result;
+                if (doc) {
+                    Object.assign(doc, updates);
+                    store.put(doc);
+                }
+                resolve(doc);
+            };
+
+            tx.onerror = () => reject(tx.error);
+        });
+    }
+
+    async function getDocument(docId) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['documents'], 'readonly');
+            const store = tx.objectStore('documents');
+            const request = store.get(docId);
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    async function getAllDocuments() {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['documents'], 'readonly');
+            const store = tx.objectStore('documents');
+            const request = store.getAll();
+
+            request.onsuccess = () => {
+                // Sort by lastOpened descending
+                const docs = request.result.sort((a, b) => 
+                    new Date(b.lastOpened) - new Date(a.lastOpened)
+                );
+                resolve(docs);
+            };
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    async function deleteDocument(docId) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['documents', 'annotations', 'viewerState', 'undoHistory'], 'readwrite');
+            
+            // Delete document
+            tx.objectStore('documents').delete(docId);
+            
+            // Delete all annotations for this document
+            const annotStore = tx.objectStore('annotations');
+            const annotIndex = annotStore.index('docId');
+            const annotRequest = annotIndex.openCursor(IDBKeyRange.only(docId));
+            
+            annotRequest.onsuccess = (event) => {
+                const cursor = event.target.result;
+                if (cursor) {
+                    cursor.delete();
+                    cursor.continue();
+                }
+            };
+
+            // Delete viewer state
+            tx.objectStore('viewerState').delete(docId);
+            
+            // Delete undo history
+            tx.objectStore('undoHistory').delete(docId);
+
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+        });
+    }
+
+    // ==================== ANNOTATION OPERATIONS ====================
+    
+    async function saveAnnotations(docId, pageNum, fabricJson, baseScale) {
+        const id = `${docId}_page_${pageNum}`;
+        
+        // Normalize coordinates to PDF space (scale 1.0)
+        const normalizedData = normalizeAnnotations(fabricJson, baseScale);
+        
+        const annotation = {
+            id,
+            docId,
+            pageNum,
+            data: normalizedData,
+            baseScale: 1.0, // Always store at scale 1.0
+            updatedAt: new Date().toISOString()
+        };
+
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['annotations', 'documents'], 'readwrite');
+            const annotStore = tx.objectStore('annotations');
+            annotStore.put(annotation);
+
+            // Update document's hasAnnotations flag
+            const docStore = tx.objectStore('documents');
+            const getDoc = docStore.get(docId);
+            
+            getDoc.onsuccess = () => {
+                const doc = getDoc.result;
+                if (doc && !doc.hasAnnotations) {
+                    doc.hasAnnotations = true;
+                    doc.lastAnnotated = new Date().toISOString();
+                    docStore.put(doc);
+                }
+            };
+
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+        });
+    }
+
+    async function getAnnotations(docId, pageNum) {
+        const id = `${docId}_page_${pageNum}`;
+        
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['annotations'], 'readonly');
+            const store = tx.objectStore('annotations');
+            const request = store.get(id);
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    async function getAllAnnotationsForDoc(docId) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['annotations'], 'readonly');
+            const store = tx.objectStore('annotations');
+            const index = store.index('docId');
+            const request = index.getAll(IDBKeyRange.only(docId));
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    // ==================== COORDINATE NORMALIZATION ====================
+    
+    function normalizeAnnotations(fabricJson, currentScale) {
+        if (!fabricJson || !fabricJson.objects) return fabricJson;
+        
+        const scaleFactor = 1 / currentScale;
+        const normalized = JSON.parse(JSON.stringify(fabricJson));
+        
+        normalized.objects = normalized.objects.map(obj => {
+            return scaleObject(obj, scaleFactor);
+        });
+        
+        return normalized;
+    }
+
+    function denormalizeAnnotations(fabricJson, targetScale) {
+        if (!fabricJson || !fabricJson.objects) return fabricJson;
+        
+        const scaleFactor = targetScale;
+        const denormalized = JSON.parse(JSON.stringify(fabricJson));
+        
+        denormalized.objects = denormalized.objects.map(obj => {
+            return scaleObject(obj, scaleFactor);
+        });
+        
+        return denormalized;
+    }
+
+    function scaleObject(obj, scaleFactor) {
+        const scaled = { ...obj };
+        
+        // Scale position
+        if (scaled.left !== undefined) scaled.left *= scaleFactor;
+        if (scaled.top !== undefined) scaled.top *= scaleFactor;
+        
+        // Scale dimensions
+        if (scaled.width !== undefined) scaled.width *= scaleFactor;
+        if (scaled.height !== undefined) scaled.height *= scaleFactor;
+        if (scaled.radius !== undefined) scaled.radius *= scaleFactor;
+        
+        // Scale stroke width
+        if (scaled.strokeWidth !== undefined) scaled.strokeWidth *= scaleFactor;
+        
+        // Scale path points for free drawing
+        if (scaled.path) {
+            scaled.path = scaled.path.map(cmd => {
+                return cmd.map((val, idx) => {
+                    if (idx === 0) return val; // Command letter
+                    return typeof val === 'number' ? val * scaleFactor : val;
+                });
+            });
+        }
+        
+        // Scale font size
+        if (scaled.fontSize !== undefined) scaled.fontSize *= scaleFactor;
+        
+        return scaled;
+    }
+
+    // ==================== VIEWER STATE OPERATIONS ====================
+    
+    async function saveViewerState(docId, state) {
+        const viewerState = {
+            docId,
+            currentPage: state.currentPage,
+            scale: state.scale,
+            fitMode: state.fitMode,
+            scrollPosition: state.scrollPosition,
+            updatedAt: new Date().toISOString()
+        };
+
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['viewerState'], 'readwrite');
+            const store = tx.objectStore('viewerState');
+            store.put(viewerState);
+
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+        });
+    }
+
+    async function getViewerState(docId) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['viewerState'], 'readonly');
+            const store = tx.objectStore('viewerState');
+            const request = store.get(docId);
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    // ==================== UNDO HISTORY OPERATIONS ====================
+    
+    async function saveUndoHistory(docId, undoStack, redoStack) {
+        const history = {
+            docId,
+            undoStack: undoStack.slice(-50), // Keep last 50 operations
+            redoStack: redoStack.slice(-50),
+            updatedAt: new Date().toISOString()
+        };
+
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['undoHistory'], 'readwrite');
+            const store = tx.objectStore('undoHistory');
+            store.put(history);
+
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+        });
+    }
+
+    async function getUndoHistory(docId) {
+        return new Promise((resolve, reject) => {
+            const tx = db.transaction(['undoHistory'], 'readonly');
+            const store = tx.objectStore('undoHistory');
+            const request = store.get(docId);
+
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    }
+
+    // ==================== STORAGE QUOTA ====================
+    
+    async function checkStorageQuota() {
+        if (navigator.storage && navigator.storage.estimate) {
+            const estimate = await navigator.storage.estimate();
+            return {
+                usage: estimate.usage,
+                quota: estimate.quota,
+                percentUsed: ((estimate.usage / estimate.quota) * 100).toFixed(2)
+            };
+        }
+        return null;
+    }
+
+    // ==================== PUBLIC API ====================
+    
+    return {
+        init: initDB,
+        computeHash,
+        
+        // Documents
+        saveDocument,
+        getDocument,
+        getAllDocuments,
+        deleteDocument,
+        updateDocumentMeta,
+        
+        // Annotations
+        saveAnnotations,
+        getAnnotations,
+        getAllAnnotationsForDoc,
+        normalizeAnnotations,
+        denormalizeAnnotations,
+        
+        // Viewer State
+        saveViewerState,
+        getViewerState,
+        
+        // Undo History
+        saveUndoHistory,
+        getUndoHistory,
+        
+        // Utility
+        checkStorageQuota
+    };
+})();
+
+// Initialize on load
+StorageService.init().catch(err => {
+    console.error('Failed to initialize IndexedDB:', err);
+});
+// ============================================
+// COMPLIANCE PDF READER - MAIN APPLICATION
+// Professional Document Reader with Annotations
+// ============================================
+console.log('APP VERSION 2025-01-25-v2 - Mobile PDF fix');
+
+// Initialize PDF.js worker
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ==================== STATE ====================
+const state = {
+    pdfDoc: null,
+    currentDocId: null,
+    currentDocName: 'Untitled Document',
+    currentPage: 1,
+    totalPages: 0,
+    scale: 1.5,
+    fitMode: null,
+    currentTool: 'select',
+    currentColor: '#1A1917',
+    highlightColor: 'rgba(255,230,102,0.45)',
+    strokeWidth: 4,
+    annotations: {},
+    undoStack: [],
+    redoStack: [],
+    maxUndoSteps: 50,
+    comments: [],
+    thumbnailsVisible: false,
+    searchVisible: false,
+    searchResults: [],
+    currentSearchIndex: -1,
+    hasUnsavedChanges: false,
+    isMobile: window.innerWidth <= 768,
+    sidebarOpen: false,
+    lastTouchDistance: 0,
+    touchStartX: 0,
+    touchStartY: 0,
+    currentView: 'library'
+};
+
+// ==================== DOM ELEMENTS ====================
+const elements = {
+    libraryView: document.getElementById('library-view'),
+    readerView: document.getElementById('reader-view'),
+    librarySearch: document.getElementById('library-search'),
+    documentGrid: document.getElementById('document-grid'),
+    libraryEmpty: document.getElementById('library-empty'),
+    openFileLibraryBtn: document.getElementById('open-file-library-btn'),
+    tabBtns: document.querySelectorAll('.tab-btn'),
+    fileInput: document.getElementById('file-input'),
+    backToLibrary: document.getElementById('back-to-library'),
+    documentTitle: document.getElementById('document-title'),
+    saveIndicator: document.getElementById('save-indicator'),
+    exportBtn: document.getElementById('export-btn'),
+    exportMenu: document.getElementById('export-menu'),
+    toggleCommentsBtn: document.getElementById('toggle-comments-btn'),
+    closeCommentsBtn: document.getElementById('close-comments'),
+    commentsPanel: document.getElementById('comments-panel'),
+    commentsList: document.getElementById('comments-list'),
+    toggleThumbnails: document.getElementById('toggle-thumbnails'),
+    thumbnailPanel: document.getElementById('thumbnail-panel'),
+    thumbnailList: document.getElementById('thumbnail-list'),
+    toggleSearch: document.getElementById('toggle-search'),
+    searchBar: document.getElementById('search-bar'),
+    documentSearch: document.getElementById('document-search'),
+    searchResultsCount: document.getElementById('search-results-count'),
+    searchPrev: document.getElementById('search-prev'),
+    searchNext: document.getElementById('search-next'),
+    closeSearch: document.getElementById('close-search'),
+    documentContainer: document.getElementById('document-container'),
+    paperFrame: document.getElementById('paper-frame'),
+    pdfCanvas: document.getElementById('pdf-canvas'),
+    fabricCanvas: document.getElementById('fabric-canvas'),
+    textLayer: document.getElementById('text-layer'),
+    pdfViewport: document.getElementById('pdf-viewport'),
+    prevPage: document.getElementById('prev-page'),
+    nextPage: document.getElementById('next-page'),
+    pageInput: document.getElementById('page-input'),
+    totalPagesSpan: document.getElementById('total-pages'),
+    zoomIn: document.getElementById('zoom-in'),
+    zoomOut: document.getElementById('zoom-out'),
+    zoomSlider: document.getElementById('zoom-slider'),
+    zoomDisplay: document.getElementById('zoom-display'),
+    fitWidth: document.getElementById('fit-width'),
+    fitPage: document.getElementById('fit-page'),
+    undoBtn: document.getElementById('undo-btn'),
+    redoBtn: document.getElementById('redo-btn'),
+    deleteSelected: document.getElementById('delete-selected'),
+    clearPage: document.getElementById('clear-page'),
+    toolBtns: document.querySelectorAll('.tool-btn'),
+    colorSwatches: document.querySelectorAll('.color-swatch:not(.highlight-color)'),
+    highlightSwatches: document.querySelectorAll('.color-swatch.highlight-color'),
+    strokeBtns: document.querySelectorAll('.stroke-btn'),
+    mobileSidebarToggle: document.getElementById('mobile-sidebar-toggle'),
+    mobileOverlay: document.getElementById('mobile-overlay'),
+    sidebar: document.getElementById('sidebar'),
+    errorModal: document.getElementById('error-modal'),
+    errorTitle: document.getElementById('error-title'),
+    errorMessage: document.getElementById('error-message'),
+    closeErrorModal: document.getElementById('close-error-modal'),
+    errorOkBtn: document.getElementById('error-ok-btn'),
+    deleteModal: document.getElementById('delete-modal'),
+    deleteDocName: document.getElementById('delete-doc-name'),
+    closeDeleteModal: document.getElementById('close-delete-modal'),
+    cancelDeleteBtn: document.getElementById('cancel-delete-btn'),
+    confirmDeleteBtn: document.getElementById('confirm-delete-btn'),
+    toastContainer: document.getElementById('toast-container')
+};
+
+let fabricCanvas = null;
+
+// ==================== INITIALIZATION ====================
+async function init() {
+    await StorageService.init();
+    setupEventListeners();
+    initFabricCanvas();
+    loadLibrary();
+    setupDragAndDrop();
+}
+
+function initFabricCanvas() {
+    fabricCanvas = new fabric.Canvas('fabric-canvas', {
+        isDrawingMode: false,
+        selection: true,
+        preserveObjectStacking: true
+    });
+    fabricCanvas.freeDrawingBrush.color = state.currentColor;
+    fabricCanvas.freeDrawingBrush.width = state.strokeWidth;
+    fabric.Object.prototype.set({
+        transparentCorners: false,
+        cornerColor: '#B8935C',
+        cornerStrokeColor: '#B8935C',
+        borderColor: '#B8935C',
+        cornerSize: 10,
+        padding: 5,
+        cornerStyle: 'circle'
+    });
+}
+
+// ==================== EVENT LISTENERS ====================
+function setupEventListeners() {
+    elements.openFileLibraryBtn?.addEventListener('click', () => elements.fileInput.click());
+    elements.librarySearch?.addEventListener('input', debounce(filterLibrary, 300));
+    elements.tabBtns?.forEach(btn => btn.addEventListener('click', () => filterByTab(btn.dataset.filter)));
+    elements.fileInput?.addEventListener('change', handleFileSelect);
+    elements.backToLibrary?.addEventListener('click', goToLibrary);
+    elements.prevPage?.addEventListener('click', () => changePage(-1));
+    elements.nextPage?.addEventListener('click', () => changePage(1));
+    elements.pageInput?.addEventListener('change', (e) => goToPage(parseInt(e.target.value)));
+    elements.zoomIn?.addEventListener('click', () => zoom(0.25));
+    elements.zoomOut?.addEventListener('click', () => zoom(-0.25));
+    elements.zoomSlider?.addEventListener('input', (e) => {
+        state.scale = parseInt(e.target.value) / 100;
+        state.fitMode = null;
+        renderPage(state.currentPage);
+    });
+    elements.fitWidth?.addEventListener('click', fitToWidth);
+    elements.fitPage?.addEventListener('click', fitToPage);
+    elements.pdfViewport?.addEventListener('wheel', handleWheelZoom, { passive: false });
+    elements.toolBtns.forEach(btn => btn.addEventListener('click', () => setTool(btn.dataset.tool)));
+    elements.colorSwatches.forEach(swatch => swatch.addEventListener('click', () => setColor(swatch.dataset.color)));
+    elements.highlightSwatches.forEach(swatch => swatch.addEventListener('click', () => setHighlightColor(swatch.dataset.color)));
+    elements.strokeBtns.forEach(btn => btn.addEventListener('click', () => setStrokeWidth(parseInt(btn.dataset.width))));
+    elements.undoBtn?.addEventListener('click', undo);
+    elements.redoBtn?.addEventListener('click', redo);
+    elements.deleteSelected?.addEventListener('click', deleteSelectedObject);
+    elements.clearPage?.addEventListener('click', clearCurrentPage);
+    elements.exportBtn?.addEventListener('click', toggleExportMenu);
+    document.querySelectorAll('.dropdown-item[data-export]').forEach(item => {
+        item.addEventListener('click', () => handleExport(item.dataset.export));
+    });
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.export-dropdown')) elements.exportMenu?.classList.remove('visible');
+    });
+    elements.toggleCommentsBtn?.addEventListener('click', toggleComments);
+    elements.closeCommentsBtn?.addEventListener('click', toggleComments);
+    elements.toggleThumbnails?.addEventListener('click', toggleThumbnails);
+    elements.toggleSearch?.addEventListener('click', toggleSearch);
+    elements.closeSearch?.addEventListener('click', toggleSearch);
+    elements.documentSearch?.addEventListener('input', debounce(searchDocument, 300));
+    elements.searchPrev?.addEventListener('click', () => navigateSearchResults(-1));
+    elements.searchNext?.addEventListener('click', () => navigateSearchResults(1));
+    document.addEventListener('keydown', handleKeyboard);
+    fabricCanvas.on('mouse:down', handleCanvasMouseDown);
+    fabricCanvas.on('object:added', onObjectAdded);
+    fabricCanvas.on('object:modified', onObjectModified);
+    fabricCanvas.on('object:removed', onObjectRemoved);
+    fabricCanvas.on('path:created', onPathCreated);
+    elements.mobileSidebarToggle?.addEventListener('click', toggleMobileSidebar);
+    elements.mobileOverlay?.addEventListener('click', closeMobilePanels);
+    elements.pdfViewport?.addEventListener('touchstart', handleTouchStart, { passive: false });
+    elements.pdfViewport?.addEventListener('touchmove', handleTouchMove, { passive: false });
+    elements.pdfViewport?.addEventListener('touchend', handleTouchEnd, { passive: false });
+    window.addEventListener('resize', handleResize);
+    elements.closeErrorModal?.addEventListener('click', closeErrorModal);
+    elements.errorOkBtn?.addEventListener('click', closeErrorModal);
+    elements.closeDeleteModal?.addEventListener('click', closeDeleteModal);
+    elements.cancelDeleteBtn?.addEventListener('click', closeDeleteModal);
+    elements.confirmDeleteBtn?.addEventListener('click', confirmDeleteDocument);
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('visible'); });
+    });
+    elements.toolBtns.forEach(btn => {
+        btn.addEventListener('click', () => { if (state.isMobile && state.sidebarOpen) closeMobilePanels(); });
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && state.hasUnsavedChanges) saveCurrentState();
+    });
+    window.addEventListener('beforeunload', () => { if (state.hasUnsavedChanges) saveCurrentState(); });
+}
+
+// ==================== DRAG & DROP ====================
+function setupDragAndDrop() {
+    [elements.libraryView, elements.pdfViewport].forEach(target => {
+        if (!target) return;
+        target.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); target.classList.add('drag-over'); });
+        target.addEventListener('dragleave', (e) => { e.preventDefault(); e.stopPropagation(); target.classList.remove('drag-over'); });
+        target.addEventListener('drop', async (e) => {
+            e.preventDefault(); e.stopPropagation(); target.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                const name = (file.name || "").toLowerCase();
+                const isPdfByName = name.endsWith(".pdf");
+                const pdfMimes = new Set([
+                    "application/pdf", "application/x-pdf", "application/acrobat",
+                    "applications/vnd.pdf", "text/pdf", "application/octet-stream", ""
+                ]);
+                const isPdfByType = pdfMimes.has((file.type || "").toLowerCase());
+                
+                if (isPdfByName || isPdfByType) {
+                    await loadPDFFile(file);
+                } else {
+                    showError("Invalid File", "Please drop a valid PDF file.");
+                }
+            }
+        });
+    });
+}
+
+// ==================== LIBRARY MANAGEMENT ====================
+async function loadLibrary() {
+    try {
+        const docs = await StorageService.getAllDocuments();
+        renderLibrary(docs);
+    } catch (error) {
+        console.error('Error loading library:', error);
+        showToast('Error loading document library', 'error');
+    }
+}
+
+function renderLibrary(docs) {
+    if (!elements.documentGrid) return;
+    if (docs.length === 0) {
+        elements.documentGrid.innerHTML = '';
+        elements.libraryEmpty.style.display = 'flex';
+        return;
+    }
+    elements.libraryEmpty.style.display = 'none';
+    elements.documentGrid.innerHTML = docs.map(doc => `
+        <div class="document-card" data-doc-id="${doc.id}">
+            <div class="document-thumbnail">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                </svg>
+                ${doc.hasAnnotations ? '<span class="annotation-badge">Annotated</span>' : ''}
+            </div>
+            <div class="document-info">
+                <h4 class="document-name" title="${escapeHtml(doc.filename)}">${escapeHtml(doc.filename)}</h4>
+                <div class="document-meta"><span>${formatFileSize(doc.size)}</span><span>•</span><span>${doc.pageCount || '?'} pages</span></div>
+                <div class="document-date">Last opened: ${formatDate(doc.lastOpened)}</div>
+            </div>
+            <div class="document-actions">
+                <button class="btn btn-icon btn-sm" onclick="openDocument('${doc.id}')" title="Open">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </button>
+                <button class="btn btn-icon btn-sm btn-danger" onclick="promptDeleteDocument('${doc.id}', '${escapeHtml(doc.filename)}')" title="Delete">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                </button>
+            </div>
+        </div>
+    `).join('');
+    document.querySelectorAll('.document-card').forEach(card => {
+        card.addEventListener('click', (e) => { if (!e.target.closest('.document-actions')) openDocument(card.dataset.docId); });
+    });
+}
+
+function filterLibrary() {
+    const searchTerm = elements.librarySearch?.value.toLowerCase() || '';
+    document.querySelectorAll('.document-card').forEach(card => {
+        const name = card.querySelector('.document-name')?.textContent.toLowerCase() || '';
+        card.style.display = name.includes(searchTerm) ? '' : 'none';
+    });
+}
+
+function filterByTab(filter) {
+    elements.tabBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.filter === filter));
+    StorageService.getAllDocuments().then(docs => {
+        let filtered = docs;
+        if (filter === 'recent') {
+            const oneWeekAgo = new Date(); oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+            filtered = docs.filter(doc => new Date(doc.lastOpened) > oneWeekAgo);
+        } else if (filter === 'annotated') {
+            filtered = docs.filter(doc => doc.hasAnnotations);
+        }
+        renderLibrary(filtered);
+    });
+}
+
+async function openDocument(docId) {
+    try {
+        const doc = await StorageService.getDocument(docId);
+        if (!doc) { showError('Document not found', 'The requested document could not be found.'); return; }
+        await StorageService.updateDocumentMeta(docId, { lastOpened: new Date().toISOString() });
+        const arrayBuffer = await doc.blob.arrayBuffer();
+        await loadPDFFromBuffer(arrayBuffer, doc.filename, docId);
+        const viewerState = await StorageService.getViewerState(docId);
+        if (viewerState) {
+            state.currentPage = viewerState.currentPage || 1;
+            state.scale = viewerState.scale || 1.5;
+            state.fitMode = viewerState.fitMode || null;
+        }
+        showReaderView();
+        await renderPage(state.currentPage);
+    } catch (error) {
+        console.error('Error opening document:', error);
+        showError('Error Opening Document', 'There was a problem opening this document.');
+    }
+}
+
+let pendingDeleteDocId = null;
+function promptDeleteDocument(docId, filename) {
+    pendingDeleteDocId = docId;
+    elements.deleteDocName.textContent = filename;
+    elements.deleteModal.classList.add('visible');
+}
+
+async function confirmDeleteDocument() {
+    if (!pendingDeleteDocId) return;
+    try {
+        await StorageService.deleteDocument(pendingDeleteDocId);
+        showToast('Document deleted', 'success');
+        loadLibrary();
+    } catch (error) { showToast('Error deleting document', 'error'); }
+    closeDeleteModal();
+    pendingDeleteDocId = null;
+}
+
+function closeDeleteModal() { elements.deleteModal.classList.remove('visible'); pendingDeleteDocId = null; }
+
+// ==================== VIEW SWITCHING ====================
+function showLibraryView() {
+    state.currentView = 'library';
+    elements.libraryView.style.display = '';
+    elements.readerView.style.display = 'none';
+    elements.mobileSidebarToggle.style.display = 'none';
+    loadLibrary();
+}
+
+function showReaderView() {
+    state.currentView = 'reader';
+    elements.libraryView.style.display = 'none';
+    elements.readerView.style.display = '';
+    elements.mobileSidebarToggle.style.display = state.isMobile ? 'flex' : 'none';
+}
+
+function goToLibrary() {
+    if (state.currentDocId) saveCurrentState();
+    state.pdfDoc = null; state.currentDocId = null; state.currentPage = 1; state.totalPages = 0;
+    state.annotations = {}; state.undoStack = []; state.redoStack = [];
+    showLibraryView();
+}
+
+// ==================== PDF LOADING ====================
+async function handleFileSelect(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const name = (file.name || "").toLowerCase();
+    const isPdfByName = name.endsWith(".pdf");
+
+    // Mobile browsers sometimes report PDFs as octet-stream or empty string
+    const pdfMimes = new Set([
+        "application/pdf",
+        "application/x-pdf",
+        "application/acrobat",
+        "applications/vnd.pdf",
+        "text/pdf",
+        "application/octet-stream",
+        ""
+    ]);
+    const isPdfByType = pdfMimes.has((file.type || "").toLowerCase());
+
+    if (!(isPdfByName || isPdfByType)) {
+        showError("Invalid File", "Please select a valid PDF file.");
+        e.target.value = "";
+        return;
+    }
+
+    if (file.size > 100 * 1024 * 1024) {
+        showError("File Too Large", "Please select a PDF smaller than 100MB.");
+        e.target.value = "";
+        return;
+    }
+
+    await loadPDFFile(file);
+    e.target.value = '';
+}
+
+async function loadPDFFile(file) {
+    try {
+        const arrayBuffer = await file.arrayBuffer();
+        const { doc, isNew } = await StorageService.saveDocument(file, arrayBuffer);
+        showToast(isNew ? 'Document added to library' : 'Document already in library', isNew ? 'success' : 'info');
+        await loadPDFFromBuffer(arrayBuffer, file.name, doc.id);
+        showReaderView();
+        await renderPage(state.currentPage);
+    } catch (error) {
+        console.error('Error loading PDF:', error);
+        if (error.name === 'QuotaExceededError') showError('Storage Full', 'Please delete some documents.');
+        else showError('Error Loading PDF', 'Please try another file.');
+    }
+}
+
+async function loadPDFFromBuffer(arrayBuffer, filename, docId) {
+    state.pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    state.totalPages = state.pdfDoc.numPages;
+    state.currentPage = 1;
+    state.currentDocId = docId;
+    state.currentDocName = filename;
+    await StorageService.updateDocumentMeta(docId, { pageCount: state.totalPages });
+    for (let i = 1; i <= state.totalPages; i++) state.annotations[i] = null;
+    const existingAnnotations = await StorageService.getAllAnnotationsForDoc(docId);
+    existingAnnotations.forEach(annot => state.annotations[annot.pageNum] = annot.data);
+    const history = await StorageService.getUndoHistory(docId);
+    if (history) { state.undoStack = history.undoStack || []; state.redoStack = history.redoStack || []; }
+    elements.totalPagesSpan.textContent = state.totalPages;
+    elements.pageInput.max = state.totalPages;
+    elements.documentTitle.querySelector('.title-text').textContent = filename;
+    elements.documentContainer.style.display = 'block';
+    updateNavButtons();
+    updateUndoRedoButtons();
+    generateThumbnails();
+}
+
+// ==================== PAGE RENDERING ====================
+async function renderPage(pageNum) {
+    if (!state.pdfDoc) return;
+    saveCurrentPageAnnotations();
+    const page = await state.pdfDoc.getPage(pageNum);
+    const viewport = page.getViewport({ scale: state.scale });
+    const pdfCanvas = elements.pdfCanvas;
+    const pdfCtx = pdfCanvas.getContext('2d');
+    pdfCanvas.width = viewport.width;
+    pdfCanvas.height = viewport.height;
+    await page.render({ canvasContext: pdfCtx, viewport: viewport }).promise;
+    await renderTextLayer(page, viewport);
+    fabricCanvas.setWidth(viewport.width);
+    fabricCanvas.setHeight(viewport.height);
+    await loadPageAnnotations(pageNum);
+    elements.pageInput.value = pageNum;
+    const zoomPercent = Math.round(state.scale * 100);
+    elements.zoomDisplay.textContent = zoomPercent + '%';
+    if (elements.zoomSlider) elements.zoomSlider.value = zoomPercent;
+    updateThumbnailHighlight();
+    debouncedSaveViewerState();
+}
+
+async function renderTextLayer(page, viewport) {
+    const textContent = await page.getTextContent();
+    const textLayer = elements.textLayer;
+    textLayer.innerHTML = '';
+    textLayer.style.width = viewport.width + 'px';
+    textLayer.style.height = viewport.height + 'px';
+    pdfjsLib.renderTextLayer({ textContent, container: textLayer, viewport, textDivs: [] });
+}
+
+// ==================== ANNOTATIONS ====================
+function saveCurrentPageAnnotations() {
+    if (fabricCanvas && state.currentPage && state.currentDocId) {
+        const json = fabricCanvas.toJSON(['isComment', 'commentPage', 'anchorRect']);
+        state.annotations[state.currentPage] = json;
+        debouncedSaveAnnotations();
+    }
+}
+
+async function loadPageAnnotations(pageNum) {
+    fabricCanvas.clear();
+    if (state.annotations[pageNum]) {
+        const denormalized = StorageService.denormalizeAnnotations(state.annotations[pageNum], state.scale);
+        fabricCanvas.loadFromJSON(denormalized, () => { fabricCanvas.renderAll(); updateCommentsList(); });
+    }
+}
+
+const debouncedSaveAnnotations = debounce(async () => {
+    if (!state.currentDocId) return;
+    try {
+        await StorageService.saveAnnotations(state.currentDocId, state.currentPage, state.annotations[state.currentPage], state.scale);
+        state.hasUnsavedChanges = false;
+        showSaveIndicator();
+    } catch (error) { console.error('Error saving annotations:', error); }
+}, 500);
+
+const debouncedSaveViewerState = debounce(async () => {
+    if (!state.currentDocId) return;
+    try {
+        await StorageService.saveViewerState(state.currentDocId, {
+            currentPage: state.currentPage, scale: state.scale, fitMode: state.fitMode,
+            scrollPosition: { x: elements.pdfViewport?.scrollLeft || 0, y: elements.pdfViewport?.scrollTop || 0 }
+        });
+    } catch (error) { console.error('Error saving viewer state:', error); }
+}, 1000);
+
+function saveCurrentState() { saveCurrentPageAnnotations(); }
+
+function showSaveIndicator() {
+    const indicator = elements.saveIndicator;
+    if (indicator) { indicator.classList.add('visible'); setTimeout(() => indicator.classList.remove('visible'), 2000); }
+}
+
+// ==================== UNDO/REDO ====================
+function pushToUndoStack(action) {
+    state.undoStack.push(action);
+    if (state.undoStack.length > state.maxUndoSteps) state.undoStack.shift();
+    state.redoStack = [];
+    updateUndoRedoButtons();
+    StorageService.saveUndoHistory(state.currentDocId, state.undoStack, state.redoStack);
+}
+
+function undo() {
+    if (state.undoStack.length === 0) return;
+    const action = state.undoStack.pop();
+    state.redoStack.push(action);
+    applyUndoAction(action);
+    updateUndoRedoButtons();
+    StorageService.saveUndoHistory(state.currentDocId, state.undoStack, state.redoStack);
+}
+
+function redo() {
+    if (state.redoStack.length === 0) return;
+    const action = state.redoStack.pop();
+    state.undoStack.push(action);
+    applyRedoAction(action);
+    updateUndoRedoButtons();
+    StorageService.saveUndoHistory(state.currentDocId, state.undoStack, state.redoStack);
+}
+
+function applyUndoAction(action) {
+    if (action.type === 'add') {
+        const obj = fabricCanvas.getObjects().find(o => o.id === action.objectId);
+        if (obj) fabricCanvas.remove(obj);
+    } else if (action.type === 'remove') {
+        fabric.util.enlivenObjects([action.objectData], (objects) => {
+            objects.forEach(obj => { obj.id = action.objectId; fabricCanvas.add(obj); });
+            fabricCanvas.renderAll();
+        });
+    }
+    state.hasUnsavedChanges = true;
+    debouncedSaveAnnotations();
+}
+
+function applyRedoAction(action) {
+    if (action.type === 'add') {
+        fabric.util.enlivenObjects([action.objectData], (objects) => {
+            objects.forEach(obj => { obj.id = action.objectId; fabricCanvas.add(obj); });
+            fabricCanvas.renderAll();
+        });
+    } else if (action.type === 'remove') {
+        const obj = fabricCanvas.getObjects().find(o => o.id === action.objectId);
+        if (obj) fabricCanvas.remove(obj);
+    }
+    state.hasUnsavedChanges = true;
+    debouncedSaveAnnotations();
+}
+
+function updateUndoRedoButtons() {
+    if (elements.undoBtn) elements.undoBtn.disabled = state.undoStack.length === 0;
+    if (elements.redoBtn) elements.redoBtn.disabled = state.redoStack.length === 0;
+}
+
+// ==================== FABRIC EVENT HANDLERS ====================
+let isInternalChange = false;
+function onObjectAdded(e) {
+    if (isInternalChange) return;
+    const obj = e.target;
+    if (!obj.id) obj.id = generateId();
+    pushToUndoStack({ type: 'add', objectId: obj.id, objectData: obj.toJSON(['id', 'isComment', 'commentPage', 'anchorRect']), page: state.currentPage });
+    state.hasUnsavedChanges = true;
+    updateCommentsList();
+}
+function onObjectModified() { state.hasUnsavedChanges = true; debouncedSaveAnnotations(); }
+function onObjectRemoved() { state.hasUnsavedChanges = true; updateCommentsList(); }
+function onPathCreated(e) { if (!e.path.id) e.path.id = generateId(); }
+
+// ==================== NAVIGATION ====================
+function changePage(delta) {
+    const newPage = state.currentPage + delta;
+    if (newPage >= 1 && newPage <= state.totalPages) { state.currentPage = newPage; renderPage(state.currentPage); updateNavButtons(); }
+}
+function goToPage(pageNum) {
+    if (pageNum >= 1 && pageNum <= state.totalPages) { state.currentPage = pageNum; renderPage(state.currentPage); updateNavButtons(); }
+}
+function updateNavButtons() {
+    elements.prevPage.disabled = state.currentPage <= 1;
+    elements.nextPage.disabled = state.currentPage >= state.totalPages;
+}
+
+// ==================== ZOOM ====================
+function zoom(delta) { state.scale = Math.max(0.5, Math.min(4, state.scale + delta)); state.fitMode = null; renderPage(state.currentPage); }
+function handleWheelZoom(e) {
+    if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        state.scale = Math.max(0.5, Math.min(4, state.scale + (e.deltaY > 0 ? -0.1 : 0.1)));
+        state.fitMode = null;
+        renderPage(state.currentPage);
+    }
+}
+function fitToWidth() {
+    if (!state.pdfDoc) return;
+    state.pdfDoc.getPage(state.currentPage).then(page => {
+        const viewport = page.getViewport({ scale: 1 });
+        state.scale = (elements.pdfViewport.clientWidth - 64) / viewport.width;
+        state.fitMode = 'width';
+        renderPage(state.currentPage);
+    });
+}
+function fitToPage() {
+    if (!state.pdfDoc) return;
+    state.pdfDoc.getPage(state.currentPage).then(page => {
+        const viewport = page.getViewport({ scale: 1 });
+        const scaleX = (elements.pdfViewport.clientWidth - 64) / viewport.width;
+        const scaleY = (elements.pdfViewport.clientHeight - 64) / viewport.height;
+        state.scale = Math.min(scaleX, scaleY);
+        state.fitMode = 'page';
+        renderPage(state.currentPage);
+    });
+}
+
+// ==================== TOOLS ====================
+function setTool(tool) {
+    state.currentTool = tool;
+    elements.toolBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.tool === tool));
+    switch (tool) {
+        case 'select': fabricCanvas.isDrawingMode = false; fabricCanvas.selection = true; fabricCanvas.defaultCursor = 'default'; break;
+        case 'pen': fabricCanvas.isDrawingMode = true; fabricCanvas.freeDrawingBrush.color = state.currentColor; fabricCanvas.freeDrawingBrush.width = state.strokeWidth; break;
+        case 'highlight': fabricCanvas.isDrawingMode = true; fabricCanvas.freeDrawingBrush.color = state.highlightColor; fabricCanvas.freeDrawingBrush.width = state.strokeWidth * 4; break;
+        case 'text': fabricCanvas.isDrawingMode = false; fabricCanvas.selection = false; fabricCanvas.defaultCursor = 'text'; break;
+        case 'rectangle': fabricCanvas.isDrawingMode = false; fabricCanvas.selection = false; fabricCanvas.defaultCursor = 'crosshair'; break;
+        case 'eraser': fabricCanvas.isDrawingMode = false; fabricCanvas.selection = true; fabricCanvas.defaultCursor = 'not-allowed'; break;
+    }
+}
+function setColor(color) {
+    state.currentColor = color;
+    fabricCanvas.freeDrawingBrush.color = color;
+    elements.colorSwatches.forEach(swatch => swatch.classList.toggle('active', swatch.dataset.color === color));
+}
+function setHighlightColor(color) {
+    state.highlightColor = color;
+    elements.highlightSwatches.forEach(swatch => swatch.classList.toggle('active', swatch.dataset.color === color));
+    if (state.currentTool === 'highlight') fabricCanvas.freeDrawingBrush.color = color;
+}
+function setStrokeWidth(width) {
+    state.strokeWidth = width;
+    fabricCanvas.freeDrawingBrush.width = width;
+    elements.strokeBtns.forEach(btn => btn.classList.toggle('active', parseInt(btn.dataset.width) === width));
+}
+
+// ==================== CANVAS INTERACTIONS ====================
+function handleCanvasMouseDown(opt) {
+    const pointer = fabricCanvas.getPointer(opt.e);
+    if (state.currentTool === 'text') addTextComment(pointer.x, pointer.y);
+    else if (state.currentTool === 'rectangle') addRectangle(pointer.x, pointer.y);
+    else if (state.currentTool === 'eraser' && opt.target) {
+        pushToUndoStack({ type: 'remove', objectId: opt.target.id || generateId(), objectData: opt.target.toJSON(['id', 'isComment', 'commentPage', 'anchorRect']), page: state.currentPage });
+        fabricCanvas.remove(opt.target);
+    }
+}
+function addTextComment(x, y) {
+    const text = new fabric.IText('Add comment...', {
+        left: x, top: y, fontFamily: 'Source Sans 3, sans-serif', fontSize: 14 * state.scale,
+        fill: state.currentColor, backgroundColor: 'rgba(255, 251, 230, 0.95)', padding: 8,
+        editable: true, commentPage: state.currentPage, isComment: true, anchorRect: { x, y, width: 100, height: 20 }, id: generateId()
+    });
+    fabricCanvas.add(text);
+    fabricCanvas.setActiveObject(text);
+    text.enterEditing();
+    text.selectAll();
+    setTool('select');
+}
+function addRectangle(x, y) {
+    const rect = new fabric.Rect({ left: x, top: y, width: 100, height: 60, fill: 'transparent', stroke: state.currentColor, strokeWidth: 2, id: generateId() });
+    fabricCanvas.add(rect);
+    fabricCanvas.setActiveObject(rect);
+    setTool('select');
+}
+
+// ==================== ACTIONS ====================
+function deleteSelectedObject() {
+    const activeObject = fabricCanvas.getActiveObject();
+    if (activeObject) {
+        pushToUndoStack({ type: 'remove', objectId: activeObject.id || generateId(), objectData: activeObject.toJSON(['id', 'isComment', 'commentPage', 'anchorRect']), page: state.currentPage });
+        fabricCanvas.remove(activeObject);
+    }
+}
+function clearCurrentPage() {
+    if (confirm('Clear all annotations on this page?')) {
+        fabricCanvas.getObjects().forEach(obj => {
+            pushToUndoStack({ type: 'remove', objectId: obj.id || generateId(), objectData: obj.toJSON(['id', 'isComment', 'commentPage', 'anchorRect']), page: state.currentPage });
+        });
+        fabricCanvas.clear();
+        state.annotations[state.currentPage] = null;
+        debouncedSaveAnnotations();
+    }
+}
+
+// ==================== THUMBNAILS ====================
+async function generateThumbnails() {
+    if (!state.pdfDoc || !elements.thumbnailList) return;
+    elements.thumbnailList.innerHTML = '';
+    for (let i = 1; i <= state.totalPages; i++) {
+        const thumbContainer = document.createElement('div');
+        thumbContainer.className = 'thumbnail-item' + (i === state.currentPage ? ' active' : '');
+        thumbContainer.dataset.page = i;
+        thumbContainer.innerHTML = `<div class="thumbnail-canvas-wrapper"><canvas class="thumbnail-canvas"></canvas></div><span class="thumbnail-number">${i}</span>`;
+        thumbContainer.addEventListener('click', () => { state.currentPage = i; renderPage(i); updateNavButtons(); });
+        elements.thumbnailList.appendChild(thumbContainer);
+        renderThumbnail(i, thumbContainer.querySelector('.thumbnail-canvas'));
+    }
+}
+async function renderThumbnail(pageNum, canvas) {
+    try {
+        const page = await state.pdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 0.2 });
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    } catch (error) { console.error('Error rendering thumbnail:', error); }
+}
+function updateThumbnailHighlight() {
+    document.querySelectorAll('.thumbnail-item').forEach(item => item.classList.toggle('active', parseInt(item.dataset.page) === state.currentPage));
+    const activeThumb = document.querySelector('.thumbnail-item.active');
+    if (activeThumb) activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function toggleThumbnails() {
+    state.thumbnailsVisible = !state.thumbnailsVisible;
+    elements.thumbnailPanel?.classList.toggle('visible', state.thumbnailsVisible);
+    elements.toggleThumbnails?.classList.toggle('active', state.thumbnailsVisible);
+}
+
+// ==================== SEARCH ====================
+function toggleSearch() {
+    state.searchVisible = !state.searchVisible;
+    elements.searchBar?.classList.toggle('visible', state.searchVisible);
+    elements.toggleSearch?.classList.toggle('active', state.searchVisible);
+    if (state.searchVisible) elements.documentSearch?.focus();
+    else clearSearchHighlights();
+}
+async function searchDocument() {
+    const query = elements.documentSearch?.value.trim().toLowerCase();
+    if (!query || !state.pdfDoc) { clearSearchHighlights(); return; }
+    state.searchResults = [];
+    for (let i = 1; i <= state.totalPages; i++) {
+        const page = await state.pdfDoc.getPage(i);
+        const textContent = await page.getTextContent();
+        const text = textContent.items.map(item => item.str).join(' ').toLowerCase();
+        let index = 0;
+        while ((index = text.indexOf(query, index)) !== -1) { state.searchResults.push({ page: i, index }); index += query.length; }
+    }
+    updateSearchResultsUI();
+    if (state.searchResults.length > 0) { state.currentSearchIndex = 0; goToSearchResult(0); }
+}
+function updateSearchResultsUI() {
+    const count = state.searchResults.length;
+    elements.searchResultsCount.textContent = count > 0 ? `${state.currentSearchIndex + 1} of ${count}` : 'No results';
+    elements.searchPrev.disabled = count === 0;
+    elements.searchNext.disabled = count === 0;
+}
+function navigateSearchResults(direction) {
+    if (state.searchResults.length === 0) return;
+    state.currentSearchIndex += direction;
+    if (state.currentSearchIndex < 0) state.currentSearchIndex = state.searchResults.length - 1;
+    else if (state.currentSearchIndex >= state.searchResults.length) state.currentSearchIndex = 0;
+    goToSearchResult(state.currentSearchIndex);
+}
+function goToSearchResult(index) {
+    const result = state.searchResults[index];
+    if (!result) return;
+    if (result.page !== state.currentPage) { state.currentPage = result.page; renderPage(result.page); updateNavButtons(); }
+    updateSearchResultsUI();
+}
+function clearSearchHighlights() {
+    state.searchResults = [];
+    state.currentSearchIndex = -1;
+    elements.searchResultsCount.textContent = '';
+    elements.searchPrev.disabled = true;
+    elements.searchNext.disabled = true;
+}
+
+// ==================== COMMENTS PANEL ====================
+function toggleComments() {
+    if (state.isMobile) {
+        const isVisible = elements.commentsPanel.classList.contains('visible');
+        elements.commentsPanel.classList.toggle('visible');
+        elements.mobileOverlay.classList.toggle('visible', !isVisible);
+    } else { elements.commentsPanel.classList.toggle('visible'); }
+    updateCommentsList();
+}
+function updateCommentsList() {
+    const comments = [];
+    fabricCanvas.getObjects().forEach(obj => {
+        if (obj.isComment && obj.text && obj.text !== 'Add comment...') comments.push({ page: state.currentPage, text: obj.text, anchor: obj.anchorRect });
+    });
+    Object.keys(state.annotations).forEach(pageNum => {
+        if (parseInt(pageNum) === state.currentPage) return;
+        const pageAnnotations = state.annotations[pageNum];
+        if (pageAnnotations?.objects) {
+            pageAnnotations.objects.forEach(obj => {
+                if (obj.isComment && obj.text && obj.text !== 'Add comment...') comments.push({ page: parseInt(pageNum), text: obj.text, anchor: obj.anchorRect });
+            });
+        }
+    });
+    comments.sort((a, b) => a.page - b.page);
+    if (comments.length === 0) { elements.commentsList.innerHTML = '<div class="no-comments">No comments yet</div>'; }
+    else {
+        elements.commentsList.innerHTML = comments.map((c, idx) => `<div class="comment-item" data-page="${c.page}" data-index="${idx}"><div class="comment-page">Page ${c.page}</div><div class="comment-text">${escapeHtml(c.text)}</div></div>`).join('');
+        document.querySelectorAll('.comment-item').forEach(item => {
+            item.addEventListener('click', () => { const page = parseInt(item.dataset.page); if (page !== state.currentPage) { state.currentPage = page; renderPage(page); updateNavButtons(); } });
+        });
+    }
+}
+
+// ==================== EXPORT ====================
+function toggleExportMenu() { elements.exportMenu?.classList.toggle('visible'); }
+function handleExport(type) {
+    elements.exportMenu?.classList.remove('visible');
+    if (!state.pdfDoc) { showToast('No document loaded', 'error'); return; }
+    if (type === 'pdf') exportAnnotatedPDF();
+    else if (type === 'annotations') exportAnnotationsJSON();
+    else if (type === 'comments') exportCommentsCSV();
+}
+async function exportAnnotatedPDF() {
+    showToast('Preparing export...', 'info');
+    saveCurrentPageAnnotations();
+    const { jsPDF } = window.jspdf;
+    try {
+        const firstPage = await state.pdfDoc.getPage(1);
+        const viewport = firstPage.getViewport({ scale: 2 });
+        const pdf = new jsPDF({ orientation: viewport.width > viewport.height ? 'landscape' : 'portrait', unit: 'px', format: [viewport.width, viewport.height] });
+        for (let i = 1; i <= state.totalPages; i++) {
+            if (i > 1) { const p = await state.pdfDoc.getPage(i); const v = p.getViewport({ scale: 2 }); pdf.addPage([v.width, v.height]); }
+            const page = await state.pdfDoc.getPage(i);
+            const pageViewport = page.getViewport({ scale: 2 });
+            const canvas = document.createElement('canvas');
+            canvas.width = pageViewport.width; canvas.height = pageViewport.height;
+            const ctx = canvas.getContext('2d');
+            await page.render({ canvasContext: ctx, viewport: pageViewport }).promise;
+            if (state.annotations[i]) {
+                const tempCanvas = new fabric.StaticCanvas(null, { width: pageViewport.width, height: pageViewport.height });
+                const denormalized = StorageService.denormalizeAnnotations(state.annotations[i], 2);
+                await new Promise(resolve => { tempCanvas.loadFromJSON(denormalized, () => { tempCanvas.renderAll(); ctx.drawImage(tempCanvas.lowerCanvasEl, 0, 0); resolve(); }); });
+            }
+            pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pageViewport.width, pageViewport.height);
+        }
+        pdf.save(state.currentDocName.replace('.pdf', '') + '_annotated.pdf');
+        showToast('PDF exported successfully', 'success');
+    } catch (error) { console.error('Error exporting PDF:', error); showToast('Error exporting PDF', 'error'); }
+}
+async function exportAnnotationsJSON() {
+    saveCurrentPageAnnotations();
+    const exportData = { documentId: state.currentDocId, documentName: state.currentDocName, exportDate: new Date().toISOString(), totalPages: state.totalPages, annotations: {} };
+    Object.keys(state.annotations).forEach(pageNum => { if (state.annotations[pageNum]) exportData.annotations[pageNum] = state.annotations[pageNum]; });
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.download = state.currentDocName.replace('.pdf', '') + '_annotations.json';
+    link.href = URL.createObjectURL(blob);
+    link.click();
+    URL.revokeObjectURL(link.href);
+    showToast('Annotations exported', 'success');
+}
+function exportCommentsCSV() {
+    const comments = [];
+    Object.keys(state.annotations).forEach(pageNum => {
+        const pageAnnotations = state.annotations[pageNum];
+        if (pageAnnotations?.objects) pageAnnotations.objects.forEach(obj => { if (obj.isComment && obj.text && obj.text !== 'Add comment...') comments.push({ page: pageNum, text: obj.text.replace(/"/g, '""') }); });
+    });
+    if (comments.length === 0) { showToast('No comments to export', 'info'); return; }
+    const csv = 'Page,Comment\n' + comments.map(c => `${c.page},"${c.text}"`).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const link = document.createElement('a');
+    link.download = state.currentDocName.replace('.pdf', '') + '_comments.csv';
+    link.href = URL.createObjectURL(blob);
+    link.click();
+    URL.revokeObjectURL(link.href);
+    showToast('Comments exported', 'success');
+}
+
+// ==================== KEYBOARD SHORTCUTS ====================
+function handleKeyboard(e) {
+    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.isContentEditable) return;
+    if (e.ctrlKey || e.metaKey) {
+        if (e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+        if (e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+        if (e.key.toLowerCase() === 'f') { e.preventDefault(); toggleSearch(); return; }
+    }
+    if (e.key === 'Delete' || e.key === 'Backspace') { deleteSelectedObject(); return; }
+    if (e.key === 'Escape') { state.searchVisible ? toggleSearch() : setTool('select'); return; }
+    if (state.currentView === 'reader') {
+        switch (e.key.toLowerCase()) {
+            case 'v': setTool('select'); break; case 'p': setTool('pen'); break; case 'h': setTool('highlight'); break;
+            case 't': setTool('text'); break; case 'r': setTool('rectangle'); break; case 'e': setTool('eraser'); break;
+            case 'arrowleft': changePage(-1); break; case 'arrowright': changePage(1); break;
+        }
+    }
+}
+
+// ==================== MOBILE FUNCTIONALITY ====================
+function toggleMobileSidebar() {
+    state.sidebarOpen = !state.sidebarOpen;
+    elements.sidebar?.classList.toggle('visible', state.sidebarOpen);
+    elements.mobileOverlay?.classList.toggle('visible', state.sidebarOpen);
+}
+function closeMobilePanels() {
+    state.sidebarOpen = false;
+    elements.sidebar?.classList.remove('visible');
+    elements.commentsPanel?.classList.remove('visible');
+    elements.thumbnailPanel?.classList.remove('visible');
+    elements.mobileOverlay?.classList.remove('visible');
+}
+function handleResize() {
+    const wasMobile = state.isMobile;
+    state.isMobile = window.innerWidth <= 768;
+    if (wasMobile && !state.isMobile) closeMobilePanels();
+    if (elements.mobileSidebarToggle) elements.mobileSidebarToggle.style.display = (state.isMobile && state.currentView === 'reader') ? 'flex' : 'none';
+    if (state.pdfDoc && state.fitMode) { state.fitMode === 'width' ? fitToWidth() : fitToPage(); }
+}
+function handleTouchStart(e) {
+    if (e.touches.length === 1) { state.touchStartX = e.touches[0].clientX; state.touchStartY = e.touches[0].clientY; }
+    else if (e.touches.length === 2) { e.preventDefault(); state.lastTouchDistance = getTouchDistance(e.touches[0], e.touches[1]); }
+}
+function handleTouchMove(e) {
+    if (e.touches.length === 2 && state.pdfDoc) {
+        e.preventDefault();
+        const currentDistance = getTouchDistance(e.touches[0], e.touches[1]);
+        if (state.lastTouchDistance > 0) {
+            const delta = currentDistance - state.lastTouchDistance;
+            if (Math.abs(delta) > 5) { state.scale = Math.max(0.5, Math.min(4, state.scale + (delta > 0 ? 0.05 : -0.05))); state.fitMode = null; renderPage(state.currentPage); }
+        }
+        state.lastTouchDistance = currentDistance;
+    }
+}
+function handleTouchEnd(e) {
+    if (e.changedTouches.length === 1 && state.pdfDoc) {
+        const deltaX = e.changedTouches[0].clientX - state.touchStartX;
+        const deltaY = e.changedTouches[0].clientY - state.touchStartY;
+        if (Math.abs(deltaX) > 100 && Math.abs(deltaY) < 50) changePage(deltaX > 0 ? -1 : 1);
+    }
+    state.lastTouchDistance = 0; state.touchStartX = 0; state.touchStartY = 0;
+}
+function getTouchDistance(t1, t2) { return Math.sqrt(Math.pow(t1.clientX - t2.clientX, 2) + Math.pow(t1.clientY - t2.clientY, 2)); }
+
+// ==================== MODAL & TOAST ====================
+function showError(title, message) { elements.errorTitle.textContent = title; elements.errorMessage.textContent = message; elements.errorModal.classList.add('visible'); }
+function closeErrorModal() { elements.errorModal.classList.remove('visible'); }
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `<span class="toast-message">${escapeHtml(message)}</span><button class="toast-close">&times;</button>`;
+    toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
+    elements.toastContainer.appendChild(toast);
+    setTimeout(() => { toast.classList.add('toast-fade-out'); setTimeout(() => toast.remove(), 300); }, 4000);
+}
+
+// ==================== UTILITY FUNCTIONS ====================
+function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+function formatFileSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    const diff = Date.now() - date;
+    if (diff < 60000) return 'Just now';
+    if (diff < 3600000) return Math.floor(diff / 60000) + ' min ago';
+    if (diff < 86400000) return Math.floor(diff / 3600000) + ' hours ago';
+    if (diff < 604800000) return Math.floor(diff / 86400000) + ' days ago';
+    return date.toLocaleDateString();
+}
+function generateId() { return 'obj_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9); }
+function debounce(func, wait) {
+    let timeout;
+    const debounced = function(...args) { clearTimeout(timeout); timeout = setTimeout(() => func.apply(this, args), wait); };
+    debounced.flush = () => { clearTimeout(timeout); func(); };
+    return debounced;
+}
+
+// ==================== GLOBAL FUNCTIONS ====================
+window.openDocument = openDocument;
+window.promptDeleteDocument = promptDeleteDocument;
+
+// ==================== START ====================
+init();
+</script>
+</body>
+</html>
