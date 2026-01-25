@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="description" content="Premium PDF Reader with annotations, highlighting, and document management.">
     <meta name="theme-color" content="#1A1917">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Compliance — Document Reader</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B8935C' stroke-width='2'%3E%3Cpath d='M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -999,6 +1000,55 @@ body {
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
     }
+    
+    /* Press states for instant feedback */
+    .tool-btn:active, .nav-btn:active, .btn:active {
+        transform: scale(0.96);
+        transition: transform 0.05s ease;
+    }
+}
+
+/* Performance optimizations during drag */
+.is-dragging .paper-frame {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.is-dragging .document-card,
+.is-dragging .glow {
+    box-shadow: none;
+    filter: none;
+}
+
+/* GPU-accelerated transforms */
+.paper-frame,
+.modal-content,
+.sidebar,
+.comments-panel,
+.thumbnail-panel {
+    will-change: transform;
+    transform: translateZ(0);
+}
+
+/* Smooth transitions for panels */
+.sidebar,
+.comments-panel,
+.thumbnail-panel {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Native scroll momentum */
+.pdf-viewport,
+.thumbnail-list,
+.comments-list,
+.library-content {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+
+/* Prevent text selection during gestures */
+.is-dragging * {
+    user-select: none !important;
+    -webkit-user-select: none !important;
 }
     </style>
 </head>
@@ -1555,8 +1605,25 @@ const state = {
         startY: 0,
         startScrollLeft: 0,
         startScrollTop: 0,
-        pointerId: null
+        pointerId: null,
+        // Velocity tracking for momentum
+        lastX: 0,
+        lastY: 0,
+        lastTime: 0,
+        velocityX: 0,
+        velocityY: 0
     },
+    // Pinch zoom state
+    pinch: {
+        active: false,
+        initialDistance: 0,
+        initialScale: 1,
+        centerX: 0,
+        centerY: 0
+    },
+    // Interaction state
+    isDragging: false,
+    rafPending: false,
     lastTouchDistance: 0,
     touchStartX: 0,
     touchStartY: 0,
@@ -1683,25 +1750,165 @@ function isPanToolActive() {
 
 function startPanFromPointer(e) {
     if (!elements.pdfViewport) return;
+    const now = performance.now();
     state.pan.active = true;
     state.pan.pointerId = e.pointerId ?? null;
     state.pan.startX = e.clientX;
     state.pan.startY = e.clientY;
+    state.pan.lastX = e.clientX;
+    state.pan.lastY = e.clientY;
+    state.pan.lastTime = now;
+    state.pan.velocityX = 0;
+    state.pan.velocityY = 0;
     state.pan.startScrollLeft = elements.pdfViewport.scrollLeft;
     state.pan.startScrollTop = elements.pdfViewport.scrollTop;
+    
+    // Add dragging class for visual feedback
+    state.isDragging = true;
+    document.body.classList.add('is-dragging');
 }
 
 function movePanFromPointer(e) {
     if (!state.pan.active || !elements.pdfViewport) return;
-    const dx = e.clientX - state.pan.startX;
-    const dy = e.clientY - state.pan.startY;
-    elements.pdfViewport.scrollLeft = state.pan.startScrollLeft - dx;
-    elements.pdfViewport.scrollTop = state.pan.startScrollTop - dy;
+    
+    const now = performance.now();
+    const dt = Math.max(1, now - state.pan.lastTime);
+    
+    // Calculate velocity (px/ms)
+    state.pan.velocityX = (e.clientX - state.pan.lastX) / dt;
+    state.pan.velocityY = (e.clientY - state.pan.lastY) / dt;
+    
+    state.pan.lastX = e.clientX;
+    state.pan.lastY = e.clientY;
+    state.pan.lastTime = now;
+    
+    // Use RAF for smooth updates
+    if (!state.rafPending) {
+        state.rafPending = true;
+        requestAnimationFrame(() => {
+            state.rafPending = false;
+            if (!elements.pdfViewport) return;
+            const dx = e.clientX - state.pan.startX;
+            const dy = e.clientY - state.pan.startY;
+            elements.pdfViewport.scrollLeft = state.pan.startScrollLeft - dx;
+            elements.pdfViewport.scrollTop = state.pan.startScrollTop - dy;
+        });
+    }
 }
 
 function endPanFromPointer() {
+    if (!state.pan.active) return;
+    
+    // Apply momentum scroll based on velocity
+    const vx = state.pan.velocityX;
+    const vy = state.pan.velocityY;
+    
+    if (Math.abs(vx) > 0.5 || Math.abs(vy) > 0.5) {
+        applyMomentumScroll(vx * 150, vy * 150);
+    }
+    
     state.pan.active = false;
     state.pan.pointerId = null;
+    state.isDragging = false;
+    document.body.classList.remove('is-dragging');
+}
+
+function applyMomentumScroll(dx, dy) {
+    if (!elements.pdfViewport) return;
+    
+    const startLeft = elements.pdfViewport.scrollLeft;
+    const startTop = elements.pdfViewport.scrollTop;
+    const startTime = performance.now();
+    const duration = 300; // ms
+    
+    function animate() {
+        const elapsed = performance.now() - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        // Ease out cubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        
+        elements.pdfViewport.scrollLeft = startLeft - dx * eased;
+        elements.pdfViewport.scrollTop = startTop - dy * eased;
+        
+        if (progress < 1) {
+            requestAnimationFrame(animate);
+        }
+    }
+    
+    requestAnimationFrame(animate);
+}
+
+// ==================== PINCH ZOOM HELPERS ====================
+function getTouchDistance(t1, t2) {
+    return Math.sqrt(Math.pow(t1.clientX - t2.clientX, 2) + Math.pow(t1.clientY - t2.clientY, 2));
+}
+
+function getTouchCenter(t1, t2) {
+    return {
+        x: (t1.clientX + t2.clientX) / 2,
+        y: (t1.clientY + t2.clientY) / 2
+    };
+}
+
+function startPinch(touch1, touch2) {
+    state.pinch.active = true;
+    state.pinch.initialDistance = getTouchDistance(touch1, touch2);
+    state.pinch.initialScale = state.scale;
+    const center = getTouchCenter(touch1, touch2);
+    state.pinch.centerX = center.x;
+    state.pinch.centerY = center.y;
+}
+
+function updatePinch(touch1, touch2) {
+    if (!state.pinch.active) return;
+    
+    const currentDistance = getTouchDistance(touch1, touch2);
+    const scaleFactor = currentDistance / state.pinch.initialDistance;
+    const newScale = Math.max(0.5, Math.min(4, state.pinch.initialScale * scaleFactor));
+    
+    if (Math.abs(newScale - state.scale) > 0.02) {
+        state.scale = newScale;
+        state.fitMode = null;
+        
+        // Use RAF for smooth zoom updates
+        if (!state.rafPending) {
+            state.rafPending = true;
+            requestAnimationFrame(() => {
+                state.rafPending = false;
+                renderPage(state.currentPage);
+            });
+        }
+    }
+}
+
+function endPinch() {
+    state.pinch.active = false;
+}
+
+// Double-tap to toggle fit-width / 100%
+let lastTapTime = 0;
+function handleDoubleTap(e) {
+    const now = Date.now();
+    const timeDiff = now - lastTapTime;
+    
+    if (timeDiff < 300 && timeDiff > 0) {
+        // Double tap detected
+        e.preventDefault();
+        hapticLight();
+        
+        if (state.fitMode === 'width') {
+            // Toggle to 100%
+            state.scale = 1;
+            state.fitMode = null;
+        } else {
+            // Toggle to fit-width
+            fitToWidth();
+        }
+        renderPage(state.currentPage);
+        lastTapTime = 0; // Reset to prevent triple-tap
+    } else {
+        lastTapTime = now;
+    }
 }
 
 function syncOverlayInteractivity() {
@@ -1712,6 +1919,11 @@ function syncOverlayInteractivity() {
     const fabricCanvasEl = document.querySelector('.canvas-container');
     if (fabricCanvasEl) fabricCanvasEl.style.pointerEvents = enableFabric ? 'auto' : 'none';
     if (elements.textLayer) elements.textLayer.style.pointerEvents = 'none';
+}
+
+// Haptic feedback helper
+function hapticLight() {
+    if (navigator.vibrate) navigator.vibrate(10);
 }
 
 // ==================== INITIALIZATION ====================
@@ -1799,7 +2011,22 @@ function setupEventListeners() {
     elements.pdfViewport?.addEventListener('pointerup', () => endPanFromPointer(), { passive: true });
     elements.pdfViewport?.addEventListener('pointercancel', () => endPanFromPointer(), { passive: true });
     
-    window.addEventListener('resize', handleResize);
+    // Double-tap to toggle fit-width (mobile only)
+    if (state.isMobile) {
+        elements.pdfViewport?.addEventListener('click', handleDoubleTap, { passive: false });
+    }
+    
+    // Debounced resize handler
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            handleResize();
+            if (state.pdfDoc && state.fitMode) {
+                state.fitMode === 'width' ? fitToWidth() : fitToPage();
+            }
+        }, 150);
+    });
     elements.closeErrorModal?.addEventListener('click', closeErrorModal);
     elements.errorOkBtn?.addEventListener('click', closeErrorModal);
     elements.closeDeleteModal?.addEventListener('click', closeDeleteModal);
@@ -2734,29 +2961,42 @@ function handleResize() {
     if (state.pdfDoc && state.fitMode) { state.fitMode === 'width' ? fitToWidth() : fitToPage(); }
 }
 function handleTouchStart(e) {
-    if (e.touches.length === 1) { state.touchStartX = e.touches[0].clientX; state.touchStartY = e.touches[0].clientY; }
-    else if (e.touches.length === 2) { e.preventDefault(); state.lastTouchDistance = getTouchDistance(e.touches[0], e.touches[1]); }
+    if (e.touches.length === 1) {
+        state.touchStartX = e.touches[0].clientX;
+        state.touchStartY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+        e.preventDefault();
+        startPinch(e.touches[0], e.touches[1]);
+    }
 }
+
 function handleTouchMove(e) {
     if (e.touches.length === 2 && state.pdfDoc) {
         e.preventDefault();
-        const currentDistance = getTouchDistance(e.touches[0], e.touches[1]);
-        if (state.lastTouchDistance > 0) {
-            const delta = currentDistance - state.lastTouchDistance;
-            if (Math.abs(delta) > 5) { state.scale = Math.max(0.5, Math.min(4, state.scale + (delta > 0 ? 0.05 : -0.05))); state.fitMode = null; renderPage(state.currentPage); }
-        }
-        state.lastTouchDistance = currentDistance;
+        updatePinch(e.touches[0], e.touches[1]);
     }
 }
+
 function handleTouchEnd(e) {
-    if (e.changedTouches.length === 1 && state.pdfDoc) {
+    if (state.pinch.active) {
+        endPinch();
+    }
+    
+    // Page swipe detection (only when not pinching and in pan mode)
+    if (e.changedTouches.length === 1 && state.pdfDoc && !state.pinch.active) {
         const deltaX = e.changedTouches[0].clientX - state.touchStartX;
         const deltaY = e.changedTouches[0].clientY - state.touchStartY;
-        if (Math.abs(deltaX) > 100 && Math.abs(deltaY) < 50) changePage(deltaX > 0 ? -1 : 1);
+        
+        // Only trigger page change for clear horizontal swipes
+        if (Math.abs(deltaX) > 120 && Math.abs(deltaY) < 60) {
+            hapticLight();
+            changePage(deltaX > 0 ? -1 : 1);
+        }
     }
-    state.lastTouchDistance = 0; state.touchStartX = 0; state.touchStartY = 0;
+    
+    state.touchStartX = 0;
+    state.touchStartY = 0;
 }
-function getTouchDistance(t1, t2) { return Math.sqrt(Math.pow(t1.clientX - t2.clientX, 2) + Math.pow(t1.clientY - t2.clientY, 2)); }
 
 // ==================== MODAL & TOAST ====================
 function showError(title, message) { elements.errorTitle.textContent = title; elements.errorMessage.textContent = message; elements.errorModal.classList.add('visible'); }
