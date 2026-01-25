@@ -256,17 +256,138 @@
     box-shadow: 0 0 16px rgba(59, 130, 246, 0.6);
   }
 
-  /* Progress Bar */
+  /* Enhanced Zoom Controls with Magnifying Effect */
+  .zoom-magnify-effect {
+    position: relative;
+  }
+
+  .zoom-magnify-effect::before {
+    content: '';
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--color-accent);
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+  }
+
+  .zoom-magnify-effect:hover::before {
+    opacity: 1;
+  }
+
+  /* Smooth Page Zoom Transition */
+  .pdf-page-zoom-transition {
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.4s ease;
+  }
+
+  .pdf-page-zoom-in {
+    animation: zoomInEffect 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .pdf-page-zoom-out {
+    animation: zoomOutEffect 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes zoomInEffect {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes zoomOutEffect {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(0.95);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Enhanced Progress Bar with Glow */
   .reading-progress-bar {
     @apply fixed top-0 left-0 right-0 h-1 z-50;
     background: linear-gradient(
       to right,
       var(--color-accent) 0%,
-      var(--color-accent-hover) 100%
+      var(--color-accent-hover) 50%,
+      var(--color-accent) 100%
     );
     transform-origin: left;
     transition: transform 0.2s ease-out;
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    box-shadow:
+      0 2px 8px rgba(59, 130, 246, 0.3),
+      0 0 20px rgba(59, 130, 246, 0.2);
+    animation: progressGlow 2s ease-in-out infinite;
+  }
+
+  @keyframes progressGlow {
+    0%, 100% {
+      box-shadow:
+        0 2px 8px rgba(59, 130, 246, 0.3),
+        0 0 20px rgba(59, 130, 246, 0.2);
+    }
+    50% {
+      box-shadow:
+        0 2px 12px rgba(59, 130, 246, 0.4),
+        0 0 30px rgba(59, 130, 246, 0.3);
+    }
+  }
+
+  .sepia .reading-progress-bar {
+    background: linear-gradient(
+      to right,
+      var(--color-accent) 0%,
+      var(--color-accent-hover) 50%,
+      var(--color-accent) 100%
+    );
+    box-shadow:
+      0 2px 8px rgba(139, 105, 20, 0.3),
+      0 0 20px rgba(139, 105, 20, 0.2);
+  }
+
+  /* Reading Progress Tooltip */
+  .progress-tooltip {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 51;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .progress-tooltip.show {
+    opacity: 1;
   }
 
   /* Professional Glow Effects */
@@ -350,6 +471,43 @@
     }
   }
 
+  @keyframes zoomPulse {
+    0%, 100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+  }
+
+  @keyframes bounceIn {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.1);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes cursorGlow {
+    0%, 100% {
+      box-shadow:
+        0 0 20px rgba(59, 130, 246, 0.3),
+        0 0 40px rgba(59, 130, 246, 0.2);
+    }
+    50% {
+      box-shadow:
+        0 0 30px rgba(59, 130, 246, 0.4),
+        0 0 60px rgba(59, 130, 246, 0.3);
+    }
+  }
+
   @keyframes glowPulse {
     0%, 100% {
       box-shadow:
@@ -398,6 +556,18 @@
     animation: glowPulse 2s ease-in-out infinite;
   }
 
+  .animate-zoom-pulse {
+    animation: zoomPulse 0.3s ease-in-out;
+  }
+
+  .animate-bounce-in {
+    animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .animate-cursor-glow {
+    animation: cursorGlow 2s ease-in-out infinite;
+  }
+
   /* Professional Tooltips */
   .tooltip {
     @apply absolute px-2 py-1 text-xs font-medium rounded shadow-lg;
@@ -443,7 +613,97 @@
     opacity: 1;
   }
 
-  /* Professional Sticky Notes */
+  /* Dynamic Lighting Effects */
+  .page-dynamic-light {
+    position: relative;
+    overflow: visible;
+  }
+
+  .page-dynamic-light::before {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    border-radius: 12px;
+    opacity: 0;
+    background: radial-gradient(
+      600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      rgba(59, 130, 246, 0.15),
+      transparent 40%
+    );
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .page-dynamic-light:hover::before {
+    opacity: 1;
+  }
+
+  .sepia .page-dynamic-light::before {
+    background: radial-gradient(
+      600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      rgba(139, 105, 20, 0.15),
+      transparent 40%
+    );
+  }
+
+  .dark .page-dynamic-light::before {
+    background: radial-gradient(
+      600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      rgba(96, 165, 250, 0.2),
+      transparent 40%
+    );
+  }
+
+  /* Magical spotlight effect on hover */
+  .page-spotlight {
+    position: relative;
+  }
+
+  .page-spotlight::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(
+      circle 300px at var(--spotlight-x, 50%) var(--spotlight-y, 50%),
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 50%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    border-radius: 8px;
+  }
+
+  .page-spotlight:hover::after {
+    opacity: 1;
+  }
+
+  /* Shimmer effect for text selection */
+  @keyframes shimmer {
+    0% {
+      background-position: -1000px 0;
+    }
+    100% {
+      background-position: 1000px 0;
+    }
+  }
+
+  .text-shimmer {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(59, 130, 246, 0.1) 50%,
+      transparent 100%
+    );
+    background-size: 1000px 100%;
+    animation: shimmer 3s infinite;
+  }
+
+  /* Professional Sticky Notes with Enhanced Interactivity */
   .sticky-note {
     @apply absolute px-3 py-2 rounded-lg shadow-lg cursor-move;
     @apply bg-yellow-100 dark:bg-yellow-900/80 border-2 border-yellow-300 dark:border-yellow-700;
@@ -453,6 +713,8 @@
     max-width: 250px;
     z-index: 10;
     backdrop-filter: blur(8px);
+    animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    user-select: none;
   }
 
   .sticky-note:hover {
@@ -461,6 +723,16 @@
     box-shadow:
       0 10px 30px rgba(251, 191, 36, 0.3),
       0 0 20px rgba(251, 191, 36, 0.2);
+    z-index: 20;
+  }
+
+  .sticky-note.dragging {
+    transform: scale(1.05) rotate(-2deg);
+    box-shadow:
+      0 15px 40px rgba(251, 191, 36, 0.4),
+      0 0 30px rgba(251, 191, 36, 0.3);
+    z-index: 30;
+    cursor: grabbing;
   }
 
   .sticky-note::before {
@@ -476,6 +748,16 @@
     opacity: 0.3;
   }
 
+  .sticky-note::after {
+    content: '⋮⋮';
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-size: 12px;
+    color: rgba(139, 105, 20, 0.4);
+    pointer-events: none;
+  }
+
   .sticky-note-input {
     @apply w-full bg-transparent border-none outline-none resize-none;
     @apply text-sm font-medium;
@@ -485,6 +767,52 @@
 
   .sticky-note-input::placeholder {
     @apply text-gray-500 dark:text-yellow-200/50;
+  }
+
+  .sticky-note-color-pink {
+    @apply bg-pink-100 dark:bg-pink-900/80 border-pink-300 dark:border-pink-700;
+  }
+
+  .sticky-note-color-blue {
+    @apply bg-blue-100 dark:bg-blue-900/80 border-blue-300 dark:border-blue-700;
+  }
+
+  .sticky-note-color-green {
+    @apply bg-green-100 dark:bg-green-900/80 border-green-300 dark:border-green-700;
+  }
+
+  .sticky-note-color-purple {
+    @apply bg-purple-100 dark:bg-purple-900/80 border-purple-300 dark:border-purple-700;
+  }
+
+  /* Delete button for sticky notes */
+  .sticky-note-delete {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ef4444;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.2s ease;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+  }
+
+  .sticky-note:hover .sticky-note-delete {
+    opacity: 1;
+  }
+
+  .sticky-note-delete:hover {
+    transform: scale(1.2);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.6);
   }
 
   /* Annotation Enhancements */
@@ -522,27 +850,69 @@
 
   @keyframes pageFlipNext {
     0% {
-      transform: perspective(1200px) rotateY(0deg);
+      transform: perspective(1500px) rotateY(0deg) translateZ(0);
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.05),
+        0 8px 16px rgba(0, 0, 0, 0.08);
+    }
+    25% {
+      transform: perspective(1500px) rotateY(-25deg) translateZ(20px);
+      box-shadow:
+        0 8px 16px rgba(0, 0, 0, 0.1),
+        0 16px 32px rgba(0, 0, 0, 0.15);
     }
     50% {
-      transform: perspective(1200px) rotateY(-90deg);
-      opacity: 0.5;
+      transform: perspective(1500px) rotateY(-90deg) translateZ(50px);
+      opacity: 0.3;
+      box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.15),
+        0 24px 48px rgba(0, 0, 0, 0.2);
+    }
+    75% {
+      transform: perspective(1500px) rotateY(25deg) translateZ(20px);
+      box-shadow:
+        0 8px 16px rgba(0, 0, 0, 0.1),
+        0 16px 32px rgba(0, 0, 0, 0.15);
     }
     100% {
-      transform: perspective(1200px) rotateY(0deg);
+      transform: perspective(1500px) rotateY(0deg) translateZ(0);
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.05),
+        0 8px 16px rgba(0, 0, 0, 0.08);
     }
   }
 
   @keyframes pageFlipPrev {
     0% {
-      transform: perspective(1200px) rotateY(0deg);
+      transform: perspective(1500px) rotateY(0deg) translateZ(0);
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.05),
+        0 8px 16px rgba(0, 0, 0, 0.08);
+    }
+    25% {
+      transform: perspective(1500px) rotateY(25deg) translateZ(20px);
+      box-shadow:
+        0 8px 16px rgba(0, 0, 0, 0.1),
+        0 16px 32px rgba(0, 0, 0, 0.15);
     }
     50% {
-      transform: perspective(1200px) rotateY(90deg);
-      opacity: 0.5;
+      transform: perspective(1500px) rotateY(90deg) translateZ(50px);
+      opacity: 0.3;
+      box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.15),
+        0 24px 48px rgba(0, 0, 0, 0.2);
+    }
+    75% {
+      transform: perspective(1500px) rotateY(-25deg) translateZ(20px);
+      box-shadow:
+        0 8px 16px rgba(0, 0, 0, 0.1),
+        0 16px 32px rgba(0, 0, 0, 0.15);
     }
     100% {
-      transform: perspective(1200px) rotateY(0deg);
+      transform: perspective(1500px) rotateY(0deg) translateZ(0);
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.05),
+        0 8px 16px rgba(0, 0, 0, 0.08);
     }
   }
 

@@ -1,6 +1,7 @@
 import { useRef, useCallback, useEffect, useState, useMemo } from 'react'
 import { useAnnotationStore } from '@/store/annotationStore'
 import { usePDFStore } from '@/store/pdfStore'
+import StickyNote from './StickyNote'
 
 interface AnnotationLayerProps {
   pageNumber: number
@@ -13,9 +14,15 @@ export default function AnnotationLayer({ pageNumber, scale }: AnnotationLayerPr
   const [isDrawing, setIsDrawing] = useState(false)
   const [currentPath, setCurrentPath] = useState<Array<{x: number; y: number}>>([])
 
-  const { activeTool, activeColor, getPageAnnotations, addAnnotation } = useAnnotationStore()
+  const { activeTool, activeColor, getPageAnnotations, addAnnotation, updateAnnotation, deleteAnnotation } = useAnnotationStore()
   const annotations = getPageAnnotations(pageNumber)
   const pageInfos = usePDFStore((state) => state.pageInfos)
+
+  // Filter annotations by type
+  const stickyNotes = useMemo(() =>
+    annotations.filter(a => a.type === 'note'),
+    [annotations]
+  )
 
   // Get actual page dimensions
   const canvasSize = useMemo(() => {
@@ -24,6 +31,24 @@ export default function AnnotationLayer({ pageNumber, scale }: AnnotationLayerPr
       ? { width: pageInfo.dimensions.width, height: pageInfo.dimensions.height }
       : { width: 800, height: 1000 }
   }, [pageInfos, pageNumber])
+
+  const handleClick = useCallback((e: React.MouseEvent) => {
+    if (activeTool !== 'note') return
+    const rect = layerRef.current?.getBoundingClientRect()
+    if (!rect) return
+
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+
+    addAnnotation({
+      type: 'note',
+      pageNumber,
+      color: activeColor,
+      opacity: 1,
+      position: { x: x / scale, y: y / scale },
+      content: '',
+    })
+  }, [activeTool, pageNumber, scale, activeColor, addAnnotation])
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     if (!activeTool || activeTool === 'note') return
@@ -60,6 +85,17 @@ export default function AnnotationLayer({ pageNumber, scale }: AnnotationLayerPr
     setIsDrawing(false)
     setCurrentPath([])
   }, [isDrawing, currentPath, activeTool, pageNumber, activeColor, addAnnotation])
+
+  const handleStickyNoteUpdate = useCallback((id: string, text: string, x: number, y: number) => {
+    updateAnnotation(id, {
+      content: text,
+      position: { x, y },
+    })
+  }, [updateAnnotation])
+
+  const handleStickyNoteDelete = useCallback((id: string) => {
+    deleteAnnotation(id)
+  }, [deleteAnnotation])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -117,9 +153,34 @@ export default function AnnotationLayer({ pageNumber, scale }: AnnotationLayerPr
   }, [annotations, currentPath, scale, activeTool, activeColor])
 
   return (
-    <div ref={layerRef} className={`absolute inset-0 ${activeTool ? 'cursor-crosshair' : 'pointer-events-none'}`}
-         onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
+    <div
+      ref={layerRef}
+      className={`absolute inset-0 ${activeTool ? (activeTool === 'note' ? 'cursor-pointer' : 'cursor-crosshair') : 'pointer-events-none'}`}
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+      onClick={handleClick}
+    >
       <canvas ref={canvasRef} width={canvasSize.width * scale} height={canvasSize.height * scale} className="absolute inset-0" />
+
+      {/* Render Sticky Notes */}
+      {stickyNotes.map((note) => (
+        <StickyNote
+          key={note.id}
+          id={note.id}
+          initialX={(note.position?.x || 0) * scale}
+          initialY={(note.position?.y || 0) * scale}
+          initialText={note.content || ''}
+          color={note.color === '#FFEB3B' ? 'yellow' :
+                 note.color === '#E91E63' ? 'pink' :
+                 note.color === '#2196F3' ? 'blue' :
+                 note.color === '#4CAF50' ? 'green' :
+                 note.color === '#9C27B0' ? 'purple' : 'yellow'}
+          onUpdate={handleStickyNoteUpdate}
+          onDelete={handleStickyNoteDelete}
+        />
+      ))}
     </div>
   )
 }

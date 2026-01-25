@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { ZoomIn, ZoomOut, RotateCw, ChevronLeft, ChevronRight, Highlighter, Pencil,
          StickyNote, Square, Search, Sidebar, Bookmark, BookOpen, BookMarked, Type } from 'lucide-react'
 import { usePDFStore } from '@/store/pdfStore'
@@ -28,6 +29,7 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
     toggleSerifFont,
   } = usePDFStore()
   const { activeTool, setActiveTool, activeColor, setActiveColor } = useAnnotationStore()
+  const [zoomAnimation, setZoomAnimation] = useState<'in' | 'out' | null>(null)
 
   const cycleTheme = () => {
     const themes: Theme[] = ['light', 'sepia', 'dark']
@@ -35,6 +37,23 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
     const nextTheme = themes[(currentIndex + 1) % themes.length]
     setTheme(nextTheme)
   }
+
+  const handleZoomIn = () => {
+    zoomIn()
+    setZoomAnimation('in')
+  }
+
+  const handleZoomOut = () => {
+    zoomOut()
+    setZoomAnimation('out')
+  }
+
+  useEffect(() => {
+    if (zoomAnimation) {
+      const timer = setTimeout(() => setZoomAnimation(null), 400)
+      return () => clearTimeout(timer)
+    }
+  }, [zoomAnimation])
 
   const isBookmarked = bookmarks.includes(currentPage)
 
@@ -63,8 +82,8 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
       {/* Zoom Controls */}
       <div className="zoom-slider-container flex items-center gap-2">
         <button
-          onClick={zoomOut}
-          className="icon-btn glow-effect"
+          onClick={handleZoomOut}
+          className={`icon-btn glow-effect ${zoomAnimation === 'out' ? 'animate-zoom-pulse' : ''}`}
           aria-label="Zoom out"
           title="Zoom out (Ctrl+-)"
         >
@@ -79,19 +98,19 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
             const newScale = parseInt(e.target.value, 10) / 100
             usePDFStore.getState().setScale(newScale)
           }}
-          className="zoom-slider"
+          className="zoom-slider zoom-magnify-effect"
           style={{
             background: `linear-gradient(to right, var(--color-accent) 0%, var(--color-accent) ${((scale - 0.25) / (5 - 0.25)) * 100}%, var(--color-border) ${((scale - 0.25) / (5 - 0.25)) * 100}%, var(--color-border) 100%)`
           }}
           aria-label="Zoom level"
           title={`Zoom: ${Math.round(scale * 100)}%`}
         />
-        <span className="px-3 py-1 min-w-[65px] text-center text-sm font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md">
+        <span className={`px-3 py-1 min-w-[65px] text-center text-sm font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md ${zoomAnimation ? 'animate-zoom-pulse' : ''}`}>
           {Math.round(scale * 100)}%
         </span>
         <button
-          onClick={zoomIn}
-          className="icon-btn glow-effect"
+          onClick={handleZoomIn}
+          className={`icon-btn glow-effect ${zoomAnimation === 'in' ? 'animate-zoom-pulse' : ''}`}
           aria-label="Zoom in"
           title="Zoom in (Ctrl++)"
         >
