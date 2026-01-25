@@ -144,18 +144,18 @@ function setupEventListeners() {
     elements.tabBtns?.forEach(btn => btn.addEventListener('click', () => filterByTab(btn.dataset.filter)));
     elements.fileInput?.addEventListener('change', handleFileSelect);
     elements.backToLibrary?.addEventListener('click', goToLibrary);
-    elements.prevPage.addEventListener('click', () => changePage(-1));
-    elements.nextPage.addEventListener('click', () => changePage(1));
-    elements.pageInput.addEventListener('change', (e) => goToPage(parseInt(e.target.value)));
-    elements.zoomIn.addEventListener('click', () => zoom(0.25));
-    elements.zoomOut.addEventListener('click', () => zoom(-0.25));
+    elements.prevPage?.addEventListener('click', () => changePage(-1));
+    elements.nextPage?.addEventListener('click', () => changePage(1));
+    elements.pageInput?.addEventListener('change', (e) => goToPage(parseInt(e.target.value)));
+    elements.zoomIn?.addEventListener('click', () => zoom(0.25));
+    elements.zoomOut?.addEventListener('click', () => zoom(-0.25));
     elements.zoomSlider?.addEventListener('input', (e) => {
         state.scale = parseInt(e.target.value) / 100;
         state.fitMode = null;
         renderPage(state.currentPage);
     });
-    elements.fitWidth.addEventListener('click', fitToWidth);
-    elements.fitPage.addEventListener('click', fitToPage);
+    elements.fitWidth?.addEventListener('click', fitToWidth);
+    elements.fitPage?.addEventListener('click', fitToPage);
     elements.pdfViewport?.addEventListener('wheel', handleWheelZoom, { passive: false });
     elements.toolBtns.forEach(btn => btn.addEventListener('click', () => setTool(btn.dataset.tool)));
     elements.colorSwatches.forEach(swatch => swatch.addEventListener('click', () => setColor(swatch.dataset.color)));
@@ -163,8 +163,8 @@ function setupEventListeners() {
     elements.strokeBtns.forEach(btn => btn.addEventListener('click', () => setStrokeWidth(parseInt(btn.dataset.width))));
     elements.undoBtn?.addEventListener('click', undo);
     elements.redoBtn?.addEventListener('click', redo);
-    elements.deleteSelected.addEventListener('click', deleteSelectedObject);
-    elements.clearPage.addEventListener('click', clearCurrentPage);
+    elements.deleteSelected?.addEventListener('click', deleteSelectedObject);
+    elements.clearPage?.addEventListener('click', clearCurrentPage);
     elements.exportBtn?.addEventListener('click', toggleExportMenu);
     document.querySelectorAll('.dropdown-item[data-export]').forEach(item => {
         item.addEventListener('click', () => handleExport(item.dataset.export));
