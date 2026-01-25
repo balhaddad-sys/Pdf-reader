@@ -40,6 +40,13 @@ export function usePDFPage({ document, pageNumber, scale, rotation = 0 }: UsePDF
     canvas.height = Math.floor(viewport.height * devicePixelRatio)
     canvas.style.width = `${viewport.width}px`
     canvas.style.height = `${viewport.height}px`
+
+    // Clear canvas with white background before scaling
+    context.save()
+    context.fillStyle = '#ffffff'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.restore()
+
     context.scale(devicePixelRatio, devicePixelRatio)
 
     try {
