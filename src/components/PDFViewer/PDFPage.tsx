@@ -25,7 +25,7 @@ function PDFPage({ pageNumber, scale, flipDirection, isBookmarked }: PDFPageProp
 
   return (
     <div
-      className={`pdf-page-container relative mx-auto my-6 ${flipClass}`}
+      className={`pdf-page-container page-curl-effect relative mx-auto my-6 ${flipClass}`}
       data-page-number={pageNumber}
       role="region"
       aria-label={`Page ${pageNumber}`}
