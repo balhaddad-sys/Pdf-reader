@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Document Test</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            padding: 40px;
+            background: #1a1917;
+            color: #f5f5f0;
+        }
+        .btn {
+            background: #B8935C;
+            color: #1a1917;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            background: #a07d4a;
+        }
+        #log {
+            margin-top: 20px;
+            padding: 20px;
+            background: #2a2927;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            min-height: 200px;
+        }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+        .info { color: #60a5fa; }
+    </style>
+</head>
+<body>
+    <h1>Add Document Test</h1>
+    
+    <!-- THIS IS THE CRITICAL ELEMENT - Hidden file input -->
+    <input type="file" id="file-input" accept="application/pdf,.pdf" style="display: none;">
+    
+    <button class="btn" id="open-file-library-btn">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"/>
+        </svg>
+        Add Document
+    </button>
+    
+    <div id="log"></div>
+
+    <script>
+        const log = document.getElementById('log');
+        
+        function addLog(message, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            log.innerHTML += `<span class="${type}">[${time}] ${message}</span>\n`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // Get elements
+        const fileInput = document.getElementById('file-input');
+        const openBtn = document.getElementById('open-file-library-btn');
+
+        addLog('Page loaded');
+        addLog(`fileInput element: ${fileInput ? 'FOUND ✓' : 'NOT FOUND ✗'}`, fileInput ? 'success' : 'error');
+        addLog(`openBtn element: ${openBtn ? 'FOUND ✓' : 'NOT FOUND ✗'}`, openBtn ? 'success' : 'error');
+
+        // Add click listener to button
+        if (openBtn) {
+            openBtn.addEventListener('click', () => {
+                addLog('Button clicked!', 'info');
+                
+                if (fileInput) {
+                    addLog('Triggering file input click...', 'info');
+                    fileInput.click();
+                } else {
+                    addLog('ERROR: fileInput is null!', 'error');
+                }
+            });
+            addLog('Click listener added to button', 'success');
+        }
+
+        // Add change listener to file input
+        if (fileInput) {
+            fileInput.addEventListener('change', (e) => {
+                addLog('File input changed!', 'success');
+                
+                const file = e.target.files[0];
+                if (file) {
+                    addLog(`File selected: ${file.name}`, 'success');
+                    addLog(`File type: ${file.type}`, 'info');
+                    addLog(`File size: ${(file.size / 1024).toFixed(2)} KB`, 'info');
+                    
+                    if (file.type === 'application/pdf') {
+                        addLog('Valid PDF file! ✓', 'success');
+                    } else {
+                        addLog('Not a PDF file!', 'error');
+                    }
+                } else {
+                    addLog('No file selected', 'error');
+                }
+                
+                // Reset for next selection
+                e.target.value = '';
+            });
+            addLog('Change listener added to file input', 'success');
+        }
+
+        addLog('-------------------');
+        addLog('Click the "Add Document" button to test', 'info');
+    </script>
+</body>
+</html>
