@@ -613,6 +613,9 @@ body {
     justify-content: center;
     padding: 32px;
     background: radial-gradient(ellipse at center, #2A2826 0%, #1A1917 100%);
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-x pan-y;
 }
 
 .pdf-viewport.drag-over { background: radial-gradient(ellipse at center, #3A3836 0%, #2A2927 100%); }
@@ -653,8 +656,8 @@ body {
 }
 
 #pdf-canvas { display: block; }
-#fabric-canvas { position: absolute !important; top: 0; left: 0; }
-.canvas-container { position: absolute !important; top: 0; left: 0; }
+#fabric-canvas { position: absolute !important; top: 0; left: 0; touch-action: none; }
+.canvas-container { position: absolute !important; top: 0; left: 0; touch-action: none; }
 
 .text-layer {
     position: absolute;
@@ -663,6 +666,7 @@ body {
     opacity: 0.2;
     line-height: 1.0;
     pointer-events: none;
+    touch-action: none;
 }
 
 .text-layer > span {
@@ -1060,6 +1064,7 @@ body {
             <aside class="sidebar" id="sidebar">
                 <section class="sidebar-section"><h4 class="section-title">Tools</h4>
                     <div class="tool-grid">
+                        <button class="tool-btn" data-tool="hand" title="Pan/Scroll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 00-2-2a2 2 0 00-2 2v0M14 10V4a2 2 0 00-2-2a2 2 0 00-2 2v6M10 10.5V6a2 2 0 00-2-2a2 2 0 00-2 2v8"/><path d="M18 8a2 2 0 012 2v7.4a4.6 4.6 0 01-.9 2.8l-.2.2a4.4 4.4 0 01-3.4 1.6H11a4 4 0 01-2.8-1.2l-4.3-4.3a2 2 0 01.1-2.8 2 2 0 012.7-.1l1.3 1.2V6"/></svg>Hand</button>
                         <button class="tool-btn active" data-tool="select" title="Select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>Select</button>
                         <button class="tool-btn" data-tool="pen" title="Pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>Pen</button>
                         <button class="tool-btn" data-tool="highlight" title="Highlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 01-2.8 0l-5.2-5.2a2 2 0 010-2.8L14 4"/></svg>Highlight</button>
@@ -1543,6 +1548,15 @@ const state = {
     hasUnsavedChanges: false,
     isMobile: window.innerWidth <= 768,
     sidebarOpen: false,
+    // Pan state for mobile scrolling
+    pan: {
+        active: false,
+        startX: 0,
+        startY: 0,
+        startScrollLeft: 0,
+        startScrollTop: 0,
+        pointerId: null
+    },
     lastTouchDistance: 0,
     touchStartX: 0,
     touchStartY: 0,
@@ -1660,6 +1674,46 @@ function canResizeCanvas() {
     return state.pdfDoc && fabricCanvas;
 }
 
+// ==================== MOBILE PAN/SCROLL HELPERS ====================
+function isPanToolActive() {
+    // On mobile, treat "select" and "hand" as pan modes
+    if (!state.isMobile) return state.currentTool === 'hand';
+    return state.currentTool === 'hand' || state.currentTool === 'select';
+}
+
+function startPanFromPointer(e) {
+    if (!elements.pdfViewport) return;
+    state.pan.active = true;
+    state.pan.pointerId = e.pointerId ?? null;
+    state.pan.startX = e.clientX;
+    state.pan.startY = e.clientY;
+    state.pan.startScrollLeft = elements.pdfViewport.scrollLeft;
+    state.pan.startScrollTop = elements.pdfViewport.scrollTop;
+}
+
+function movePanFromPointer(e) {
+    if (!state.pan.active || !elements.pdfViewport) return;
+    const dx = e.clientX - state.pan.startX;
+    const dy = e.clientY - state.pan.startY;
+    elements.pdfViewport.scrollLeft = state.pan.startScrollLeft - dx;
+    elements.pdfViewport.scrollTop = state.pan.startScrollTop - dy;
+}
+
+function endPanFromPointer() {
+    state.pan.active = false;
+    state.pan.pointerId = null;
+}
+
+function syncOverlayInteractivity() {
+    // When panning/reading, let the viewport receive gestures
+    // When using annotation tools, let Fabric capture input
+    const enableFabric = !(state.currentTool === 'hand' || (state.isMobile && state.currentTool === 'select'));
+    
+    const fabricCanvasEl = document.querySelector('.canvas-container');
+    if (fabricCanvasEl) fabricCanvasEl.style.pointerEvents = enableFabric ? 'auto' : 'none';
+    if (elements.textLayer) elements.textLayer.style.pointerEvents = 'none';
+}
+
 // ==================== INITIALIZATION ====================
 async function init() {
     await StorageService.init();
@@ -1721,9 +1775,30 @@ function setupEventListeners() {
     // Fabric events are now attached in ensureFabricCanvas()
     elements.mobileSidebarToggle?.addEventListener('click', toggleMobileSidebar);
     elements.mobileOverlay?.addEventListener('click', closeMobilePanels);
+    
+    // Touch events for pinch zoom (keep these)
     elements.pdfViewport?.addEventListener('touchstart', handleTouchStart, { passive: false });
     elements.pdfViewport?.addEventListener('touchmove', handleTouchMove, { passive: false });
     elements.pdfViewport?.addEventListener('touchend', handleTouchEnd, { passive: false });
+    
+    // Pointer events for mobile pan/scroll (more reliable than touch)
+    elements.pdfViewport?.addEventListener('pointerdown', (e) => {
+        if (!state.pdfDoc) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (!isPanToolActive()) return;
+        if (e.target.closest('.toolbar, .sidebar, .comments-panel, .thumbnail-panel, .search-bar')) return;
+        elements.pdfViewport.setPointerCapture?.(e.pointerId);
+        startPanFromPointer(e);
+    }, { passive: true });
+    
+    elements.pdfViewport?.addEventListener('pointermove', (e) => {
+        if (!state.pan.active) return;
+        movePanFromPointer(e);
+    }, { passive: true });
+    
+    elements.pdfViewport?.addEventListener('pointerup', () => endPanFromPointer(), { passive: true });
+    elements.pdfViewport?.addEventListener('pointercancel', () => endPanFromPointer(), { passive: true });
+    
     window.addEventListener('resize', handleResize);
     elements.closeErrorModal?.addEventListener('click', closeErrorModal);
     elements.errorOkBtn?.addEventListener('click', closeErrorModal);
@@ -1904,6 +1979,10 @@ function showReaderView() {
     elements.libraryView.style.display = 'none';
     elements.readerView.style.display = '';
     elements.mobileSidebarToggle.style.display = state.isMobile ? 'flex' : 'none';
+    
+    // Mobile-first default: hand tool for panning
+    if (state.isMobile) setTool('hand');
+    syncOverlayInteractivity();
 }
 
 function goToLibrary() {
@@ -2071,12 +2150,30 @@ async function renderTextLayer(page, viewport) {
 }
 
 // ==================== ANNOTATIONS ====================
+function extractCommentsFromFabric() {
+    if (!fabricCanvas) return [];
+    const out = [];
+    fabricCanvas.getObjects().forEach(obj => {
+        if (obj.isComment && obj.text && obj.text !== 'Add comment...') {
+            out.push({
+                id: obj.id || generateId(),
+                page: state.currentPage,
+                text: obj.text,
+                anchor: obj.anchorRect || { x: obj.left || 0, y: obj.top || 0 }
+            });
+        }
+    });
+    return out;
+}
+
 function saveCurrentPageAnnotations() {
-    if (fabricCanvas && state.currentPage && state.currentDocId) {
-        const json = fabricCanvas.toJSON(['isComment', 'commentPage', 'anchorRect']);
-        state.annotations[state.currentPage] = json;
-        debouncedSaveAnnotations();
-    }
+    if (!fabricCanvas || !state.currentPage || !state.currentDocId) return;
+    
+    const json = fabricCanvas.toJSON(['id', 'isComment', 'commentPage', 'anchorRect']);
+    json.__comments = extractCommentsFromFabric(); // stable, explicit
+    
+    state.annotations[state.currentPage] = json;
+    debouncedSaveAnnotations();
 }
 
 async function loadPageAnnotations(pageNum) {
@@ -2236,15 +2333,49 @@ function fitToPage() {
 function setTool(tool) {
     state.currentTool = tool;
     elements.toolBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.tool === tool));
-    if (!fabricCanvas) return;
-    switch (tool) {
-        case 'select': fabricCanvas.isDrawingMode = false; fabricCanvas.selection = true; fabricCanvas.defaultCursor = 'default'; break;
-        case 'pen': fabricCanvas.isDrawingMode = true; fabricCanvas.freeDrawingBrush.color = state.currentColor; fabricCanvas.freeDrawingBrush.width = state.strokeWidth; break;
-        case 'highlight': fabricCanvas.isDrawingMode = true; fabricCanvas.freeDrawingBrush.color = state.highlightColor; fabricCanvas.freeDrawingBrush.width = state.strokeWidth * 4; break;
-        case 'text': fabricCanvas.isDrawingMode = false; fabricCanvas.selection = false; fabricCanvas.defaultCursor = 'text'; break;
-        case 'rectangle': fabricCanvas.isDrawingMode = false; fabricCanvas.selection = false; fabricCanvas.defaultCursor = 'crosshair'; break;
-        case 'eraser': fabricCanvas.isDrawingMode = false; fabricCanvas.selection = true; fabricCanvas.defaultCursor = 'not-allowed'; break;
+    if (!fabricCanvas) {
+        syncOverlayInteractivity();
+        return;
     }
+    switch (tool) {
+        case 'hand':
+            fabricCanvas.isDrawingMode = false;
+            fabricCanvas.selection = false;
+            fabricCanvas.defaultCursor = 'grab';
+            break;
+        case 'select':
+            fabricCanvas.isDrawingMode = false;
+            fabricCanvas.selection = true;
+            fabricCanvas.defaultCursor = 'default';
+            break;
+        case 'pen':
+            fabricCanvas.isDrawingMode = true;
+            fabricCanvas.freeDrawingBrush.color = state.currentColor;
+            fabricCanvas.freeDrawingBrush.width = state.strokeWidth;
+            break;
+        case 'highlight':
+            fabricCanvas.isDrawingMode = true;
+            fabricCanvas.freeDrawingBrush.color = state.highlightColor;
+            fabricCanvas.freeDrawingBrush.width = state.strokeWidth * 4;
+            break;
+        case 'text':
+        case 'comment':
+            fabricCanvas.isDrawingMode = false;
+            fabricCanvas.selection = false;
+            fabricCanvas.defaultCursor = 'text';
+            break;
+        case 'rectangle':
+            fabricCanvas.isDrawingMode = false;
+            fabricCanvas.selection = false;
+            fabricCanvas.defaultCursor = 'crosshair';
+            break;
+        case 'eraser':
+            fabricCanvas.isDrawingMode = false;
+            fabricCanvas.selection = true;
+            fabricCanvas.defaultCursor = 'not-allowed';
+            break;
+    }
+    syncOverlayInteractivity();
 }
 function setColor(color) {
     state.currentColor = color;
@@ -2274,22 +2405,50 @@ function handleCanvasMouseDown(opt) {
     }
 }
 function addTextComment(x, y) {
-    const text = new fabric.IText('Add comment...', {
-        left: x, top: y, fontFamily: 'Source Sans 3, sans-serif', fontSize: 14 * state.scale,
-        fill: state.currentColor, backgroundColor: 'rgba(255, 251, 230, 0.95)', padding: 8,
-        editable: true, commentPage: state.currentPage, isComment: true, anchorRect: { x, y, width: 100, height: 20 }, id: generateId()
+    if (!fabricCanvas) return;
+    
+    let initial = 'Add comment...';
+
+    // Mobile-safe input flow - use prompt instead of fragile IText editing
+    if (state.isMobile) {
+        const entered = window.prompt('Add comment', '');
+        if (!entered || !entered.trim()) return;
+        initial = entered.trim();
+    }
+
+    const text = new fabric.IText(initial, {
+        left: x,
+        top: y,
+        fontFamily: 'Source Sans 3, sans-serif',
+        fontSize: 14 * state.scale,
+        fill: state.currentColor,
+        backgroundColor: 'rgba(255, 251, 230, 0.95)',
+        padding: 8,
+        editable: !state.isMobile, // avoid fragile editing on mobile
+        commentPage: state.currentPage,
+        isComment: true,
+        anchorRect: { x, y, width: 100, height: 20 },
+        id: generateId()
     });
+
     fabricCanvas.add(text);
     fabricCanvas.setActiveObject(text);
-    text.enterEditing();
-    text.selectAll();
-    setTool('select');
+
+    if (!state.isMobile) {
+        text.enterEditing();
+        text.selectAll();
+    }
+
+    setTool(state.isMobile ? 'hand' : 'select');
+    saveCurrentPageAnnotations();
+    updateCommentsList();
 }
 function addRectangle(x, y) {
+    if (!fabricCanvas) return;
     const rect = new fabric.Rect({ left: x, top: y, width: 100, height: 60, fill: 'transparent', stroke: state.currentColor, strokeWidth: 2, id: generateId() });
     fabricCanvas.add(rect);
     fabricCanvas.setActiveObject(rect);
-    setTool('select');
+    setTool(state.isMobile ? 'hand' : 'select');
 }
 
 // ==================== ACTIONS ====================
@@ -2405,28 +2564,69 @@ function toggleComments() {
     } else { elements.commentsPanel.classList.toggle('visible'); }
     updateCommentsList();
 }
-function updateCommentsList() {
-    const comments = [];
-    fabricCanvas.getObjects().forEach(obj => {
-        if (obj.isComment && obj.text && obj.text !== 'Add comment...') comments.push({ page: state.currentPage, text: obj.text, anchor: obj.anchorRect });
-    });
-    Object.keys(state.annotations).forEach(pageNum => {
-        if (parseInt(pageNum) === state.currentPage) return;
-        const pageAnnotations = state.annotations[pageNum];
-        if (pageAnnotations?.objects) {
-            pageAnnotations.objects.forEach(obj => {
-                if (obj.isComment && obj.text && obj.text !== 'Add comment...') comments.push({ page: parseInt(pageNum), text: obj.text, anchor: obj.anchorRect });
+function rebuildCommentsIndex() {
+    const all = [];
+    Object.keys(state.annotations || {}).forEach((p) => {
+        const pageNum = parseInt(p, 10);
+        const raw = state.annotations[pageNum];
+        if (!raw) return;
+
+        const ann = (typeof raw === 'string') ? (() => { try { return JSON.parse(raw); } catch { return null; } })() : raw;
+        if (!ann) return;
+
+        // Preferred source: __comments array
+        if (Array.isArray(ann.__comments)) {
+            ann.__comments.forEach(c => all.push({ ...c, page: pageNum }));
+            return;
+        }
+
+        // Fallback: scrape legacy objects
+        if (Array.isArray(ann.objects)) {
+            ann.objects.forEach(obj => {
+                if (obj.isComment && obj.text && obj.text !== 'Add comment...') {
+                    all.push({
+                        id: obj.id || generateId(),
+                        page: pageNum,
+                        text: obj.text,
+                        anchor: obj.anchorRect || { x: obj.left || 0, y: obj.top || 0 }
+                    });
+                }
             });
         }
     });
-    comments.sort((a, b) => a.page - b.page);
-    if (comments.length === 0) { elements.commentsList.innerHTML = '<div class="no-comments">No comments yet</div>'; }
-    else {
-        elements.commentsList.innerHTML = comments.map((c, idx) => `<div class="comment-item" data-page="${c.page}" data-index="${idx}"><div class="comment-page">Page ${c.page}</div><div class="comment-text">${escapeHtml(c.text)}</div></div>`).join('');
-        document.querySelectorAll('.comment-item').forEach(item => {
-            item.addEventListener('click', () => { const page = parseInt(item.dataset.page); if (page !== state.currentPage) { state.currentPage = page; renderPage(page); updateNavButtons(); } });
-        });
+
+    all.sort((a, b) => a.page - b.page);
+    state.comments = all;
+}
+
+function updateCommentsList() {
+    if (!elements.commentsList) return;
+
+    rebuildCommentsIndex();
+
+    const comments = state.comments || [];
+    if (comments.length === 0) {
+        elements.commentsList.innerHTML = '<div class="no-comments">No comments yet</div>';
+        return;
     }
+
+    elements.commentsList.innerHTML = comments.map((c) => `
+        <div class="comment-item" data-page="${c.page}" data-id="${c.id || ''}">
+            <div class="comment-page">Page ${c.page}</div>
+            <div class="comment-text">${escapeHtml(c.text)}</div>
+        </div>
+    `).join('');
+
+    document.querySelectorAll('.comment-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const page = parseInt(item.dataset.page, 10);
+            if (page !== state.currentPage) {
+                state.currentPage = page;
+                renderPage(page);
+                updateNavButtons();
+            }
+        });
+    });
 }
 
 // ==================== EXPORT ====================
