@@ -29,6 +29,19 @@
     --color-accent-hover: #60A5FA;
   }
 
+  .sepia {
+    /* Classic Book / Sepia Mode Color Palette */
+    --color-bg-primary: #F4E8D8;
+    --color-bg-secondary: #FAF3E6;
+    --color-bg-tertiary: #EFE2CC;
+    --color-text-primary: #2E1C14;
+    --color-text-secondary: #4A3426;
+    --color-text-muted: #6B5244;
+    --color-border: #D4C4B0;
+    --color-accent: #8B6914;
+    --color-accent-hover: #A67C1B;
+  }
+
   /* Typography */
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -38,6 +51,12 @@
     background-color: var(--color-bg-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  body.serif-font {
+    font-family: 'Merriweather', 'Georgia', 'Times New Roman', serif;
+    line-height: 1.8;
+    font-size: 17px;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -57,9 +76,43 @@
 
 @layer components {
   .pdf-page-container {
-    @apply relative bg-white dark:bg-gray-800 shadow-lg mx-auto;
-    border-radius: 4px;
-    animation: fadeIn 0.3s ease-in-out;
+    @apply relative bg-white dark:bg-gray-800 mx-auto;
+    border-radius: 8px;
+    animation: pageFlipIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.05),
+      0 8px 16px rgba(0, 0, 0, 0.08),
+      0 16px 32px rgba(0, 0, 0, 0.05);
+    background-image:
+      linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(0, 0, 0, 0.01) 100%),
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.02) 0px, rgba(0, 0, 0, 0.02) 1px, transparent 1px, transparent 2px);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.3s ease;
+  }
+
+  .pdf-page-container:hover {
+    transform: translateY(-2px) scale(1.005);
+    box-shadow:
+      0 4px 8px rgba(0, 0, 0, 0.08),
+      0 12px 24px rgba(0, 0, 0, 0.1),
+      0 24px 48px rgba(0, 0, 0, 0.08);
+  }
+
+  .sepia .pdf-page-container {
+    background-color: #FAF3E6;
+    background-image:
+      linear-gradient(180deg, rgba(244, 232, 216, 0) 0%, rgba(139, 105, 20, 0.03) 100%),
+      repeating-linear-gradient(0deg, rgba(139, 105, 20, 0.03) 0px, rgba(139, 105, 20, 0.03) 1px, transparent 1px, transparent 2px);
+    box-shadow:
+      0 2px 4px rgba(139, 105, 20, 0.1),
+      0 8px 16px rgba(139, 105, 20, 0.12),
+      inset 0 0 100px rgba(244, 232, 216, 0.5);
+  }
+
+  .dark .pdf-page-container {
+    background-color: #2D3748;
+    background-image:
+      linear-gradient(180deg, rgba(45, 55, 72, 0) 0%, rgba(0, 0, 0, 0.2) 100%);
   }
 
   /* Button Styles */
@@ -165,12 +218,84 @@
     }
   }
 
+  @keyframes pageFlipIn {
+    0% {
+      opacity: 0;
+      transform: perspective(1200px) rotateY(-15deg) translateX(-50px);
+    }
+    50% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(1200px) rotateY(0deg) translateX(0);
+    }
+  }
+
+  @keyframes bookmarkPulse {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.15);
+      opacity: 0.8;
+    }
+  }
+
   .animate-fade-in {
     animation: fadeIn 0.3s ease-in-out;
   }
 
   .animate-slide-in {
     animation: slideIn 0.3s ease-in-out;
+  }
+
+  .animate-page-flip {
+    animation: pageFlipIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .animate-bookmark-pulse {
+    animation: bookmarkPulse 0.4s ease-in-out;
+  }
+
+  /* Page transition classes */
+  .page-transition {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .page-flip-next {
+    animation: pageFlipNext 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .page-flip-prev {
+    animation: pageFlipPrev 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes pageFlipNext {
+    0% {
+      transform: perspective(1200px) rotateY(0deg);
+    }
+    50% {
+      transform: perspective(1200px) rotateY(-90deg);
+      opacity: 0.5;
+    }
+    100% {
+      transform: perspective(1200px) rotateY(0deg);
+    }
+  }
+
+  @keyframes pageFlipPrev {
+    0% {
+      transform: perspective(1200px) rotateY(0deg);
+    }
+    50% {
+      transform: perspective(1200px) rotateY(90deg);
+      opacity: 0.5;
+    }
+    100% {
+      transform: perspective(1200px) rotateY(0deg);
+    }
   }
 
   /* Mobile Responsiveness */

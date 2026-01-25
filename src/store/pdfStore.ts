@@ -7,6 +7,9 @@ const workerSrc = `${import.meta.env.BASE_URL}pdf.worker.min.js`
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc
 console.log('PDF.js worker configured:', workerSrc)
 
+export type Theme = 'light' | 'dark' | 'sepia'
+export type ViewMode = 'single' | 'spread'
+
 interface PDFState {
   document: { proxy: PDFDocumentProxy; numPages: number; metadata: PDFMetadata } | null
   pageInfos: PageInfo[]
@@ -15,6 +18,10 @@ interface PDFState {
   currentPage: number
   sidebarOpen: boolean
   searchOpen: boolean
+  theme: Theme
+  viewMode: ViewMode
+  bookmarks: number[]
+  useSerifFont: boolean
 
   loadDocument: (source: string | ArrayBuffer) => Promise<void>
   closeDocument: () => void
@@ -25,6 +32,10 @@ interface PDFState {
   setCurrentPage: (page: number) => void
   toggleSidebar: () => void
   toggleSearch: () => void
+  setTheme: (theme: Theme) => void
+  setViewMode: (mode: ViewMode) => void
+  toggleBookmark: (page: number) => void
+  toggleSerifFont: () => void
 }
 
 const SCALE_VALUES = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4]
@@ -37,6 +48,10 @@ export const usePDFStore = create<PDFState>()((set, get) => ({
   currentPage: 1,
   sidebarOpen: true,
   searchOpen: false,
+  theme: 'light',
+  viewMode: 'single',
+  bookmarks: [],
+  useSerifFont: false,
 
   loadDocument: async (source) => {
     const loadingTask = pdfjsLib.getDocument({
@@ -100,4 +115,17 @@ export const usePDFStore = create<PDFState>()((set, get) => ({
   },
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
   toggleSearch: () => set((s) => ({ searchOpen: !s.searchOpen })),
+  setTheme: (theme) => {
+    set({ theme })
+    document.documentElement.classList.remove('light', 'dark', 'sepia')
+    document.documentElement.classList.add(theme)
+  },
+  setViewMode: (mode) => set({ viewMode: mode }),
+  toggleBookmark: (page) =>
+    set((s) => ({
+      bookmarks: s.bookmarks.includes(page)
+        ? s.bookmarks.filter((p) => p !== page)
+        : [...s.bookmarks, page].sort((a, b) => a - b),
+    })),
+  toggleSerifFont: () => set((s) => ({ useSerifFont: !s.useSerifFont })),
 }))
