@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -713,8 +713,9 @@ body {
 .no-comments { text-align: center; color: var(--ink-light); font-size: 0.9rem; padding: 40px 20px; }
 
 .comment-item {
-    background: white;
-    border: 1px solid var(--paper-edge);
+    background: rgba(255,255,255,0.03);
+    border: none;
+    border-left: 3px solid var(--gold);
     border-radius: 6px;
     padding: 12px 16px;
     margin-bottom: 12px;
@@ -722,18 +723,48 @@ body {
     transition: all 0.15s;
 }
 
-.comment-item:hover { border-color: var(--gold-rich); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.comment-item:hover { background: rgba(255,255,255,0.06); }
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
 
 .comment-page {
     font-size: 0.7rem;
     font-weight: 600;
-    color: var(--gold-rich);
+    color: var(--gold);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    margin-bottom: 6px;
 }
 
-.comment-text { font-size: 0.9rem; color: var(--ink-dark); line-height: 1.5; }
+.comment-delete {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+    opacity: 0.5;
+    transition: opacity 0.2s, color 0.2s;
+}
+.comment-delete:hover {
+    opacity: 1;
+    color: #e74c3c;
+}
+
+.comment-text { font-size: 0.9rem; color: var(--text-primary); line-height: 1.5; }
+
+.no-comments { 
+    color: var(--text-secondary); 
+    text-align: center; 
+    padding: 24px 16px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
 
 /* ==================== MODALS ==================== */
 .modal {
@@ -1134,7 +1165,7 @@ body {
                 </div>
                 <div class="pdf-viewport" id="pdf-viewport"><div class="document-container" id="document-container"><div class="paper-frame" id="paper-frame"><canvas id="pdf-canvas"></canvas><div class="text-layer" id="text-layer"></div><canvas id="fabric-canvas"></canvas></div></div></div>
             </main>
-            <aside class="comments-panel" id="comments-panel"><div class="comments-header"><h3>Comments</h3><button class="close-panel" id="close-comments"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="comments-list" id="comments-list"><div class="no-comments">No comments yet</div></div></aside>
+            <aside class="comments-panel" id="comments-panel"><div class="comments-header"><h3>Comments</h3><button class="close-panel" id="close-comments"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="comments-list" id="comments-list"><div class="no-comments">No comments yet.<br><small>Select the Comment tool and tap on the document to add one.</small></div></div></aside>
         </div>
     </div>
     <button class="mobile-sidebar-toggle" id="mobile-sidebar-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></button>
@@ -2382,13 +2413,26 @@ async function renderPage(pageNum) {
     if (!state.pdfDoc) return;
     saveCurrentPageAnnotations();
     const page = await state.pdfDoc.getPage(pageNum);
+    
+    // Use higher resolution for crisp rendering
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 3);
     const viewport = page.getViewport({ scale: state.scale });
     
-    // 1. PDF canvas
+    // 1. PDF canvas - render at higher resolution
     const pdfCanvas = elements.pdfCanvas;
     const pdfCtx = pdfCanvas.getContext('2d');
-    pdfCanvas.width = viewport.width;
-    pdfCanvas.height = viewport.height;
+    
+    // Set display size
+    pdfCanvas.style.width = viewport.width + 'px';
+    pdfCanvas.style.height = viewport.height + 'px';
+    
+    // Set actual size in memory (scaled for retina)
+    pdfCanvas.width = viewport.width * pixelRatio;
+    pdfCanvas.height = viewport.height * pixelRatio;
+    
+    // Scale context to match
+    pdfCtx.scale(pixelRatio, pixelRatio);
+    
     await page.render({ canvasContext: pdfCtx, viewport: viewport }).promise;
     
     // 2. Text layer
@@ -2676,43 +2720,60 @@ function handleCanvasMouseDown(opt) {
     }
 }
 function addTextComment(x, y) {
-    if (!fabricCanvas) return;
+    // On mobile, use prompt for comment text
+    const text = window.prompt('Add comment', '');
+    if (!text || !text.trim()) return;
     
-    let initial = 'Add comment...';
-
-    // Mobile-safe input flow - use prompt instead of fragile IText editing
-    if (state.isMobile) {
-        const entered = window.prompt('Add comment', '');
-        if (!entered || !entered.trim()) return;
-        initial = entered.trim();
-    }
-
-    const text = new fabric.IText(initial, {
-        left: x,
-        top: y,
-        fontFamily: 'Source Sans 3, sans-serif',
-        fontSize: 14 * state.scale,
-        fill: state.currentColor,
-        backgroundColor: 'rgba(255, 251, 230, 0.95)',
-        padding: 8,
-        editable: !state.isMobile, // avoid fragile editing on mobile
-        commentPage: state.currentPage,
-        isComment: true,
-        anchorRect: { x, y, width: 100, height: 20 },
-        id: generateId()
-    });
-
-    fabricCanvas.add(text);
-    fabricCanvas.setActiveObject(text);
-
-    if (!state.isMobile) {
-        text.enterEditing();
-        text.selectAll();
-    }
-
-    setTool(state.isMobile ? 'hand' : 'select');
-    saveCurrentPageAnnotations();
+    // Create comment object (stored in state, not on Fabric canvas)
+    const comment = {
+        id: generateId(),
+        page: state.currentPage,
+        text: text.trim(),
+        anchor: { x, y },
+        createdAt: new Date().toISOString()
+    };
+    
+    // Add to state.comments
+    if (!state.comments) state.comments = [];
+    state.comments.push(comment);
+    
+    // Save to annotations
+    saveCommentsToAnnotations();
+    
+    // Update UI
     updateCommentsList();
+    showToast('Comment added', 'success');
+    
+    // Switch back to hand/select tool
+    setTool(state.isMobile ? 'hand' : 'select');
+    
+    // Open comments panel to show the new comment
+    if (!elements.commentsPanel.classList.contains('visible')) {
+        toggleCommentsPanel();
+    }
+}
+
+function saveCommentsToAnnotations() {
+    if (!state.currentDocId) return;
+    
+    // Group comments by page and save to annotations
+    const commentsByPage = {};
+    (state.comments || []).forEach(c => {
+        if (!commentsByPage[c.page]) commentsByPage[c.page] = [];
+        commentsByPage[c.page].push(c);
+    });
+    
+    // Update each page's annotations with its comments
+    Object.keys(commentsByPage).forEach(pageNum => {
+        if (!state.annotations[pageNum]) {
+            state.annotations[pageNum] = { objects: [], __comments: [] };
+        }
+        if (typeof state.annotations[pageNum] === 'object') {
+            state.annotations[pageNum].__comments = commentsByPage[pageNum];
+        }
+    });
+    
+    debouncedSaveAnnotations();
 }
 function addRectangle(x, y) {
     if (!fabricCanvas) return;
@@ -2845,24 +2906,9 @@ function rebuildCommentsIndex() {
         const ann = (typeof raw === 'string') ? (() => { try { return JSON.parse(raw); } catch { return null; } })() : raw;
         if (!ann) return;
 
-        // Preferred source: __comments array
+        // Load from __comments array
         if (Array.isArray(ann.__comments)) {
             ann.__comments.forEach(c => all.push({ ...c, page: pageNum }));
-            return;
-        }
-
-        // Fallback: scrape legacy objects
-        if (Array.isArray(ann.objects)) {
-            ann.objects.forEach(obj => {
-                if (obj.isComment && obj.text && obj.text !== 'Add comment...') {
-                    all.push({
-                        id: obj.id || generateId(),
-                        page: pageNum,
-                        text: obj.text,
-                        anchor: obj.anchorRect || { x: obj.left || 0, y: obj.top || 0 }
-                    });
-                }
-            });
         }
     });
 
@@ -2877,19 +2923,24 @@ function updateCommentsList() {
 
     const comments = state.comments || [];
     if (comments.length === 0) {
-        elements.commentsList.innerHTML = '<div class="no-comments">No comments yet</div>';
+        elements.commentsList.innerHTML = '<div class="no-comments">No comments yet.<br><small>Select the Comment tool and tap on the document to add one.</small></div>';
         return;
     }
 
     elements.commentsList.innerHTML = comments.map((c) => `
         <div class="comment-item" data-page="${c.page}" data-id="${c.id || ''}">
-            <div class="comment-page">Page ${c.page}</div>
+            <div class="comment-header">
+                <span class="comment-page">Page ${c.page}</span>
+                <button class="comment-delete" data-id="${c.id}" title="Delete comment">×</button>
+            </div>
             <div class="comment-text">${escapeHtml(c.text)}</div>
         </div>
     `).join('');
 
+    // Add click handlers
     document.querySelectorAll('.comment-item').forEach(item => {
-        item.addEventListener('click', () => {
+        item.addEventListener('click', (e) => {
+            if (e.target.classList.contains('comment-delete')) return;
             const page = parseInt(item.dataset.page, 10);
             if (page !== state.currentPage) {
                 state.currentPage = page;
@@ -2898,6 +2949,23 @@ function updateCommentsList() {
             }
         });
     });
+    
+    // Add delete handlers
+    document.querySelectorAll('.comment-delete').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.id;
+            deleteComment(id);
+        });
+    });
+}
+
+function deleteComment(id) {
+    if (!id) return;
+    state.comments = (state.comments || []).filter(c => c.id !== id);
+    saveCommentsToAnnotations();
+    updateCommentsList();
+    showToast('Comment deleted', 'info');
 }
 
 // ==================== EXPORT ====================
