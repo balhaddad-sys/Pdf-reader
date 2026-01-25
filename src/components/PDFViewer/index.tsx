@@ -34,37 +34,72 @@ export default function PDFViewer() {
 
   if (!document) {
     return (
-      <div className="h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900"
-           onDrop={handleFileDrop} onDragOver={(e) => e.preventDefault()}>
-        <div className="text-center p-12 border-2 border-dashed border-gray-300 rounded-xl">
-          <p className="text-lg font-medium text-gray-700 dark:text-gray-300">
-            Drop PDF here or click to upload
+      <div
+        className="h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800"
+        onDrop={handleFileDrop}
+        onDragOver={(e) => e.preventDefault()}
+      >
+        <div className="text-center p-16 max-w-lg animate-fade-in">
+          <div className="mb-8">
+            <svg
+              className="w-24 h-24 mx-auto text-blue-500 dark:text-blue-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+              />
+            </svg>
+          </div>
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-3">
+            Professional PDF Reader
+          </h1>
+          <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
+            Drop your PDF here or click to browse
           </p>
-          <input type="file" accept=".pdf" className="hidden" id="pdf-upload"
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              if (file) {
-                const reader = new FileReader()
-                reader.onload = (ev) => {
-                  if (ev.target?.result instanceof ArrayBuffer) loadDocument(ev.target.result)
+          <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl p-12 hover:border-blue-500 dark:hover:border-blue-400 transition-colors">
+            <input
+              type="file"
+              accept=".pdf"
+              className="hidden"
+              id="pdf-upload"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) {
+                  const reader = new FileReader()
+                  reader.onload = (ev) => {
+                    if (ev.target?.result instanceof ArrayBuffer) loadDocument(ev.target.result)
+                  }
+                  reader.readAsArrayBuffer(file)
                 }
-                reader.readAsArrayBuffer(file)
-              }
-            }} />
-          <label htmlFor="pdf-upload" className="mt-4 inline-block px-6 py-2 bg-blue-600
-                 text-white rounded-lg cursor-pointer hover:bg-blue-700">Select File</label>
+              }}
+            />
+            <label
+              htmlFor="pdf-upload"
+              className="btn btn-primary px-8 py-3 text-base cursor-pointer inline-block shadow-lg hover:shadow-xl"
+            >
+              Select PDF File
+            </label>
+            <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+              Supports PDF files up to 100MB
+            </p>
+          </div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="flex h-screen bg-gray-100 dark:bg-gray-900">
+    <div className="flex h-screen bg-gray-100 dark:bg-gray-900 overflow-hidden">
       <PDFSidebar onPageClick={scrollToPage} currentPage={currentPage} />
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col min-w-0">
         <PDFToolbar onPageChange={scrollToPage} currentPage={currentPage} totalPages={document.numPages} />
         <SearchPanel />
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 overflow-hidden relative">
           <Virtuoso
             ref={virtuosoRef}
             totalCount={document.numPages}
@@ -72,6 +107,7 @@ export default function PDFViewer() {
             defaultItemHeight={800}
             rangeChanged={handleRangeChanged}
             overscan={2}
+            className="pdf-viewer-virtuoso"
           />
         </div>
       </div>
