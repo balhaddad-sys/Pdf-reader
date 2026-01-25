@@ -1,8 +1,8 @@
 import { ZoomIn, ZoomOut, RotateCw, ChevronLeft, ChevronRight, Highlighter, Pencil,
-         StickyNote, Square, Search, Sidebar, Moon, Sun } from 'lucide-react'
+         StickyNote, Square, Search, Sidebar, Bookmark, BookOpen, BookMarked, Type } from 'lucide-react'
 import { usePDFStore } from '@/store/pdfStore'
 import { useAnnotationStore } from '@/store/annotationStore'
-import { useState, useEffect } from 'react'
+import type { Theme } from '@/store/pdfStore'
 
 interface PDFToolbarProps {
   currentPage: number
@@ -11,19 +11,32 @@ interface PDFToolbarProps {
 }
 
 export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PDFToolbarProps) {
-  const { scale, zoomIn, zoomOut, rotateClockwise, toggleSidebar, toggleSearch } = usePDFStore()
+  const {
+    scale,
+    zoomIn,
+    zoomOut,
+    rotateClockwise,
+    toggleSidebar,
+    toggleSearch,
+    theme,
+    setTheme,
+    viewMode,
+    setViewMode,
+    bookmarks,
+    toggleBookmark,
+    useSerifFont,
+    toggleSerifFont,
+  } = usePDFStore()
   const { activeTool, setActiveTool, activeColor, setActiveColor } = useAnnotationStore()
-  const [isDark, setIsDark] = useState(false)
 
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains('dark'))
-  }, [])
-
-  const toggleDarkMode = () => {
-    const newIsDark = !isDark
-    setIsDark(newIsDark)
-    document.documentElement.classList.toggle('dark', newIsDark)
+  const cycleTheme = () => {
+    const themes: Theme[] = ['light', 'sepia', 'dark']
+    const currentIndex = themes.indexOf(theme)
+    const nextTheme = themes[(currentIndex + 1) % themes.length]
+    setTheme(nextTheme)
   }
+
+  const isBookmarked = bookmarks.includes(currentPage)
 
   const tools = [
     { id: 'highlight' as const, icon: Highlighter, label: 'Highlight' },
@@ -150,14 +163,70 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
 
       <div className="flex-1" />
 
-      {/* Dark Mode Toggle */}
+      {/* Bookmark Current Page */}
       <button
-        onClick={toggleDarkMode}
-        className="icon-btn"
-        aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-        title={isDark ? 'Light mode' : 'Dark mode'}
+        onClick={() => toggleBookmark(currentPage)}
+        className={`icon-btn ${isBookmarked ? 'active' : ''}`}
+        aria-label={isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
+        title={isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
       >
-        {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+        {isBookmarked ? <BookMarked className="w-5 h-5" /> : <Bookmark className="w-5 h-5" />}
+      </button>
+
+      {/* View Mode Toggle */}
+      <button
+        onClick={() => setViewMode(viewMode === 'single' ? 'spread' : 'single')}
+        className={`icon-btn ${viewMode === 'spread' ? 'active' : ''}`}
+        aria-label={viewMode === 'single' ? 'Switch to spread view' : 'Switch to single view'}
+        title={viewMode === 'single' ? 'Spread view' : 'Single view'}
+      >
+        <BookOpen className="w-5 h-5" />
+      </button>
+
+      {/* Serif Font Toggle */}
+      <button
+        onClick={toggleSerifFont}
+        className={`icon-btn ${useSerifFont ? 'active' : ''}`}
+        aria-label={useSerifFont ? 'Switch to sans-serif' : 'Switch to serif font'}
+        title={useSerifFont ? 'Sans-serif font' : 'Serif font'}
+      >
+        <Type className="w-5 h-5" />
+      </button>
+
+      <div className="toolbar-divider" />
+
+      {/* Theme Toggle */}
+      <button
+        onClick={cycleTheme}
+        className="icon-btn"
+        aria-label="Change theme"
+        title={`Current: ${theme} (click to cycle)`}
+      >
+        <div className="flex items-center gap-1">
+          {theme === 'light' && (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+          )}
+          {theme === 'sepia' && (
+            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M19 2H5a2 2 0 00-2 2v16a2 2 0 002 2h14a2 2 0 002-2V4a2 2 0 00-2-2zm-7 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 14H6v-1c0-2 4-3.1 6-3.1s6 1.1 6 3.1v1z" />
+            </svg>
+          )}
+          {theme === 'dark' && (
+            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+          )}
+        </div>
       </button>
 
       {/* Search */}

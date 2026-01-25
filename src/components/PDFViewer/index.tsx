@@ -1,18 +1,42 @@
-import { useRef, useCallback } from 'react'
+import { useRef, useCallback, useState } from 'react'
 import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso'
 import { usePDFStore } from '@/store/pdfStore'
 import PDFPage from './PDFPage'
 import PDFToolbar from './PDFToolbar'
 import PDFSidebar from './PDFSidebar'
 import SearchPanel from './SearchPanel'
+import { useSwipeGesture } from '@/hooks/useSwipeGesture'
 
 export default function PDFViewer() {
   const virtuosoRef = useRef<VirtuosoHandle>(null)
-  const { document, scale, currentPage, setCurrentPage, loadDocument } = usePDFStore()
+  const viewerRef = useRef<HTMLDivElement>(null)
+  const { document, scale, currentPage, setCurrentPage, loadDocument, viewMode, bookmarks } = usePDFStore()
+  const [pageFlipDirection, setPageFlipDirection] = useState<'next' | 'prev' | null>(null)
 
-  const scrollToPage = useCallback((pageNumber: number) => {
-    virtuosoRef.current?.scrollToIndex({ index: pageNumber - 1, align: 'start', behavior: 'smooth' })
-  }, [])
+  const scrollToPage = useCallback(
+    (pageNumber: number, direction?: 'next' | 'prev') => {
+      if (direction) {
+        setPageFlipDirection(direction)
+        setTimeout(() => setPageFlipDirection(null), 600)
+      }
+      if (viewMode === 'spread') {
+        // In spread view, scroll to even pages (left page of spread)
+        const targetIndex = pageNumber % 2 === 0 ? pageNumber - 1 : pageNumber - 2
+        virtuosoRef.current?.scrollToIndex({
+          index: Math.max(0, targetIndex),
+          align: 'start',
+          behavior: 'smooth',
+        })
+      } else {
+        virtuosoRef.current?.scrollToIndex({
+          index: pageNumber - 1,
+          align: 'start',
+          behavior: 'smooth',
+        })
+      }
+    },
+    [viewMode]
+  )
 
   const handleRangeChanged = useCallback(({ startIndex }: { startIndex: number }) => {
     setCurrentPage(startIndex + 1)
@@ -31,6 +55,21 @@ export default function PDFViewer() {
       reader.readAsArrayBuffer(file)
     }
   }, [loadDocument])
+
+  // Swipe gesture handler
+  const handleSwipe = useCallback(
+    (direction: 'left' | 'right') => {
+      if (!document) return
+      if (direction === 'left' && currentPage < document.numPages) {
+        scrollToPage(currentPage + 1, 'next')
+      } else if (direction === 'right' && currentPage > 1) {
+        scrollToPage(currentPage - 1, 'prev')
+      }
+    },
+    [document, currentPage, scrollToPage]
+  )
+
+  useSwipeGesture(viewerRef, handleSwipe)
 
   if (!document) {
     return (
@@ -93,17 +132,52 @@ export default function PDFViewer() {
     )
   }
 
+  const renderPage = useCallback(
+    (index: number) => {
+      if (viewMode === 'spread' && index % 2 === 0 && index + 1 < document.numPages) {
+        // Render two pages side by side
+        return (
+          <div className="flex gap-6 justify-center items-start my-6">
+            <PDFPage
+              pageNumber={index + 1}
+              scale={scale}
+              flipDirection={pageFlipDirection}
+              isBookmarked={bookmarks.includes(index + 1)}
+            />
+            <PDFPage
+              pageNumber={index + 2}
+              scale={scale}
+              flipDirection={pageFlipDirection}
+              isBookmarked={bookmarks.includes(index + 2)}
+            />
+          </div>
+        )
+      }
+      return (
+        <PDFPage
+          pageNumber={index + 1}
+          scale={scale}
+          flipDirection={pageFlipDirection}
+          isBookmarked={bookmarks.includes(index + 1)}
+        />
+      )
+    },
+    [viewMode, scale, document.numPages, pageFlipDirection, bookmarks]
+  )
+
+  const totalItems = viewMode === 'spread' ? Math.ceil(document.numPages / 2) : document.numPages
+
   return (
-    <div className="flex h-screen bg-gray-100 dark:bg-gray-900 overflow-hidden">
+    <div className="flex h-screen bg-gray-100 dark:bg-gray-900 sepia:bg-[#F4E8D8] overflow-hidden">
       <PDFSidebar onPageClick={scrollToPage} currentPage={currentPage} />
       <div className="flex-1 flex flex-col min-w-0">
-        <PDFToolbar onPageChange={scrollToPage} currentPage={currentPage} totalPages={document.numPages} />
+        <PDFToolbar onPageChange={(page) => scrollToPage(page)} currentPage={currentPage} totalPages={document.numPages} />
         <SearchPanel />
-        <div className="flex-1 overflow-hidden relative">
+        <div ref={viewerRef} className="flex-1 overflow-hidden relative">
           <Virtuoso
             ref={virtuosoRef}
-            totalCount={document.numPages}
-            itemContent={(index) => <PDFPage pageNumber={index + 1} scale={scale} />}
+            totalCount={totalItems}
+            itemContent={(index) => renderPage(viewMode === 'spread' ? index * 2 : index)}
             defaultItemHeight={800}
             rangeChanged={handleRangeChanged}
             overscan={2}
