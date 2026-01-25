@@ -14,7 +14,11 @@ export default function SearchPanel() {
   useEffect(() => { if (searchOpen) inputRef.current?.focus() }, [searchOpen])
 
   const performSearch = useCallback(async () => {
-    if (!document?.proxy || !query.trim()) { setResults([]); return }
+    if (!document?.proxy || !query.trim()) {
+      setResults([])
+      setIsSearching(false)
+      return
+    }
     setIsSearching(true)
     const searchResults: SearchResult[] = []
     const searchQuery = query.toLowerCase()
@@ -24,27 +28,38 @@ export default function SearchPanel() {
         const page = await document.proxy.getPage(i)
         const textContent = await page.getTextContent()
         let pageText = ''
-        textContent.items.forEach((item) => { if ('str' in item) pageText += item.str })
+        textContent.items.forEach((item) => {
+          if ('str' in item) pageText += item.str + ' '
+        })
 
         let matchIndex = 0
         let position = pageText.toLowerCase().indexOf(searchQuery)
         while (position !== -1) {
+          const contextStart = Math.max(0, position - 20)
+          const contextEnd = Math.min(pageText.length, position + query.length + 20)
           searchResults.push({
-            pageNumber: i, matchIndex,
-            text: pageText.slice(Math.max(0, position - 20), Math.min(pageText.length, position + query.length + 20)),
+            pageNumber: i,
+            matchIndex,
+            text: pageText.slice(contextStart, contextEnd).trim(),
           })
           matchIndex++
           position = pageText.toLowerCase().indexOf(searchQuery, position + 1)
         }
       }
-    } catch (error) { console.error('Search error:', error) }
-
-    setResults(searchResults)
-    setCurrentIndex(0)
-    setIsSearching(false)
+      setResults(searchResults)
+      setCurrentIndex(0)
+    } catch (error) {
+      console.error('Search error:', error)
+      setResults([])
+    } finally {
+      setIsSearching(false)
+    }
   }, [document, query])
 
-  useEffect(() => { const timer = setTimeout(performSearch, 300); return () => clearTimeout(timer) }, [performSearch])
+  useEffect(() => {
+    const timer = setTimeout(performSearch, 300)
+    return () => clearTimeout(timer)
+  }, [performSearch])
 
   const navigateResult = useCallback((direction: 'prev' | 'next') => {
     if (results.length === 0) return

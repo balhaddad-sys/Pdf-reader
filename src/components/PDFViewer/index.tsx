@@ -69,6 +69,40 @@ export default function PDFViewer() {
     [document, currentPage, scrollToPage]
   )
 
+  const renderPage = useCallback(
+    (index: number) => {
+      if (!document) return null
+      if (viewMode === 'spread' && index % 2 === 0 && index + 1 < document.numPages) {
+        // Render two pages side by side
+        return (
+          <div className="flex gap-6 justify-center items-start my-6">
+            <PDFPage
+              pageNumber={index + 1}
+              scale={scale}
+              flipDirection={pageFlipDirection}
+              isBookmarked={bookmarks.includes(index + 1)}
+            />
+            <PDFPage
+              pageNumber={index + 2}
+              scale={scale}
+              flipDirection={pageFlipDirection}
+              isBookmarked={bookmarks.includes(index + 2)}
+            />
+          </div>
+        )
+      }
+      return (
+        <PDFPage
+          pageNumber={index + 1}
+          scale={scale}
+          flipDirection={pageFlipDirection}
+          isBookmarked={bookmarks.includes(index + 1)}
+        />
+      )
+    },
+    [document, viewMode, scale, pageFlipDirection, bookmarks]
+  )
+
   useSwipeGesture(viewerRef, handleSwipe)
 
   // Show loading state
@@ -183,40 +217,7 @@ export default function PDFViewer() {
     )
   }
 
-  const renderPage = useCallback(
-    (index: number) => {
-      if (viewMode === 'spread' && index % 2 === 0 && index + 1 < document.numPages) {
-        // Render two pages side by side
-        return (
-          <div className="flex gap-6 justify-center items-start my-6">
-            <PDFPage
-              pageNumber={index + 1}
-              scale={scale}
-              flipDirection={pageFlipDirection}
-              isBookmarked={bookmarks.includes(index + 1)}
-            />
-            <PDFPage
-              pageNumber={index + 2}
-              scale={scale}
-              flipDirection={pageFlipDirection}
-              isBookmarked={bookmarks.includes(index + 2)}
-            />
-          </div>
-        )
-      }
-      return (
-        <PDFPage
-          pageNumber={index + 1}
-          scale={scale}
-          flipDirection={pageFlipDirection}
-          isBookmarked={bookmarks.includes(index + 1)}
-        />
-      )
-    },
-    [viewMode, scale, document.numPages, pageFlipDirection, bookmarks]
-  )
-
-  const totalItems = viewMode === 'spread' ? Math.ceil(document.numPages / 2) : document.numPages
+  const totalItems = document ? (viewMode === 'spread' ? Math.ceil(document.numPages / 2) : document.numPages) : 0
 
   return (
     <div className="flex h-screen bg-gray-100 dark:bg-gray-900 sepia:bg-[#F4E8D8] overflow-hidden">

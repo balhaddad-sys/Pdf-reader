@@ -8,9 +8,6 @@ export default function App() {
   const { theme, useSerifFont } = usePDFStore()
 
   useEffect(() => {
-    console.log('PDF Reader App mounted successfully')
-    console.log('Base URL:', import.meta.env.BASE_URL)
-
     // Apply theme
     document.documentElement.classList.remove('light', 'dark', 'sepia')
     document.documentElement.classList.add(theme)
