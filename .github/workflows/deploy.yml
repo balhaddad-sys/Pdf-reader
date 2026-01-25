@@ -26,13 +26,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Create deployment directory
+        run: |
+          mkdir -p _deploy
+          cp index.html _deploy/
+          cp -r css _deploy/
+          cp -r js _deploy/
+          cp -r assets _deploy/
+          cp .nojekyll _deploy/
+
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './src'
+          path: './_deploy'
 
       - name: Deploy to GitHub Pages
         id: deployment
