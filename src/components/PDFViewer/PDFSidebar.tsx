@@ -11,8 +11,11 @@ export default function PDFSidebar({ currentPage, onPageClick }: PDFSidebarProps
   if (!sidebarOpen || !document) return null
 
   return (
-    <div className="w-48 bg-gray-50 dark:bg-gray-900 border-r overflow-y-auto">
-      <div className="p-2 space-y-2">
+    <div className="pdf-sidebar w-52 bg-gray-50 dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 overflow-y-auto animate-slide-in">
+      <div className="p-3 space-y-2.5">
+        <h2 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider px-1 mb-3">
+          Pages
+        </h2>
         {Array.from({ length: document.numPages }, (_, i) => (
           <ThumbnailItem key={i + 1} pageNumber={i + 1} isActive={currentPage === i + 1}
                          onClick={() => onPageClick(i + 1)} />
@@ -58,17 +61,29 @@ const ThumbnailItem = memo(function ThumbnailItem({ pageNumber, isActive, onClic
   }, [document, pageNumber, rendered])
 
   return (
-    <button onClick={onClick}
-            className={`w-full p-1 rounded-lg ${isActive ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:bg-gray-200'}`}>
-      <div className="relative bg-white shadow rounded overflow-hidden">
+    <button
+      onClick={onClick}
+      className={`w-full p-1.5 rounded-lg transition-all duration-200 ${
+        isActive
+          ? 'ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-900/30 shadow-md scale-105'
+          : 'hover:bg-gray-200 dark:hover:bg-gray-800 hover:shadow-sm'
+      }`}
+      aria-label={`Go to page ${pageNumber}`}
+      aria-current={isActive ? 'page' : undefined}
+    >
+      <div className="relative bg-white dark:bg-gray-700 shadow-sm rounded overflow-hidden border border-gray-200 dark:border-gray-600">
         <canvas ref={canvasRef} className="w-full h-auto" />
         {!rendered && (
-          <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
-            <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          <div className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-800">
+            <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
           </div>
         )}
       </div>
-      <div className="mt-1 text-xs text-center text-gray-600">{pageNumber}</div>
+      <div className={`mt-1.5 text-xs text-center font-medium ${
+        isActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-600 dark:text-gray-400'
+      }`}>
+        {pageNumber}
+      </div>
     </button>
   )
 })

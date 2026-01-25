@@ -54,34 +54,94 @@ export default function SearchPanel() {
   if (!searchOpen) return null
 
   return (
-    <div className="absolute top-16 right-4 z-50 w-80 bg-white dark:bg-gray-800 rounded-lg shadow-xl border">
-      <div className="p-3">
+    <div className="absolute top-20 right-4 z-50 w-96 bg-white dark:bg-gray-800 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700 animate-fade-in">
+      <div className="p-4">
         <div className="flex items-center gap-2">
-          <input ref={inputRef} type="text" value={query} onChange={(e) => setQuery(e.target.value)}
-                 placeholder="Search in document..." className="flex-1 px-3 py-2 text-sm border rounded-lg" />
-          <button onClick={toggleSearch} className="p-2 rounded hover:bg-gray-100"><X className="w-5 h-5" /></button>
+          <div className="flex-1 relative">
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search in document..."
+              className="input w-full pl-3 pr-3 py-2.5 text-sm"
+              aria-label="Search input"
+            />
+          </div>
+          <button
+            onClick={toggleSearch}
+            className="icon-btn"
+            aria-label="Close search"
+            title="Close search (Esc)"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
         {results.length > 0 && (
-          <div className="flex items-center justify-between mt-2 text-sm">
-            <span className="text-gray-500">{currentIndex + 1} of {results.length} matches</span>
+          <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+            <span className="text-sm text-gray-600 dark:text-gray-400 font-medium">
+              {currentIndex + 1} of {results.length} {results.length === 1 ? 'match' : 'matches'}
+            </span>
             <div className="flex gap-1">
-              <button onClick={() => navigateResult('prev')} className="p-1 rounded hover:bg-gray-100"><ChevronUp className="w-4 h-4" /></button>
-              <button onClick={() => navigateResult('next')} className="p-1 rounded hover:bg-gray-100"><ChevronDown className="w-4 h-4" /></button>
+              <button
+                onClick={() => navigateResult('prev')}
+                className="icon-btn p-1.5"
+                aria-label="Previous match"
+                title="Previous match"
+              >
+                <ChevronUp className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => navigateResult('next')}
+                className="icon-btn p-1.5"
+                aria-label="Next match"
+                title="Next match"
+              >
+                <ChevronDown className="w-4 h-4" />
+              </button>
             </div>
           </div>
         )}
-        {isSearching && <div className="mt-2 text-sm text-gray-500">Searching...</div>}
-        {!isSearching && query && results.length === 0 && <div className="mt-2 text-sm text-gray-500">No results found</div>}
+        {isSearching && (
+          <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+              <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+              <span>Searching...</span>
+            </div>
+          </div>
+        )}
+        {!isSearching && query && results.length === 0 && (
+          <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-500 dark:text-gray-400">
+            No results found
+          </div>
+        )}
       </div>
 
       {results.length > 0 && (
-        <div className="max-h-60 overflow-y-auto border-t">
+        <div className="max-h-64 overflow-y-auto border-t border-gray-200 dark:border-gray-700">
           {results.map((result, index) => (
-            <button key={`${result.pageNumber}-${result.matchIndex}`} onClick={() => setCurrentIndex(index)}
-                    className={`w-full px-3 py-2 text-left text-sm hover:bg-gray-100 ${index === currentIndex ? 'bg-blue-50' : ''}`}>
-              <div className="font-medium">Page {result.pageNumber}</div>
-              <p className="mt-1 text-gray-500 truncate">...{result.text}...</p>
+            <button
+              key={`${result.pageNumber}-${result.matchIndex}`}
+              onClick={() => setCurrentIndex(index)}
+              className={`w-full px-4 py-3 text-left text-sm transition-colors ${
+                index === currentIndex
+                  ? 'bg-blue-50 dark:bg-blue-900/30 border-l-4 border-blue-500'
+                  : 'hover:bg-gray-50 dark:hover:bg-gray-700/50 border-l-4 border-transparent'
+              }`}
+              aria-label={`Go to match on page ${result.pageNumber}`}
+              aria-current={index === currentIndex ? 'true' : undefined}
+            >
+              <div className={`font-semibold mb-1 ${
+                index === currentIndex
+                  ? 'text-blue-700 dark:text-blue-400'
+                  : 'text-gray-700 dark:text-gray-300'
+              }`}>
+                Page {result.pageNumber}
+              </div>
+              <p className="text-gray-600 dark:text-gray-400 truncate text-xs">
+                ...{result.text}...
+              </p>
             </button>
           ))}
         </div>
