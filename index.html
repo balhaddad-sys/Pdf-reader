@@ -2039,6 +2039,25 @@ function setupEventListeners() {
         elements.pdfViewport?.addEventListener('click', handleDoubleTap, { passive: false });
     }
     
+    // Direct click handler for annotation tools (mobile fallback)
+    elements.paperFrame?.addEventListener('click', (e) => {
+        if (!state.pdfDoc || !fabricCanvas) return;
+        
+        const annotationTools = ['comment', 'text', 'rectangle'];
+        if (!annotationTools.includes(state.currentTool)) return;
+        
+        // Get click position relative to the paper frame
+        const rect = elements.paperFrame.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        if (state.currentTool === 'comment' || state.currentTool === 'text') {
+            addTextComment(x, y);
+        } else if (state.currentTool === 'rectangle') {
+            addRectangle(x, y);
+        }
+    });
+    
     // Debounced resize handler
     let resizeTimeout;
     window.addEventListener('resize', () => {
@@ -2647,9 +2666,11 @@ function setStrokeWidth(width) {
 function handleCanvasMouseDown(opt) {
     if (!fabricCanvas) return;
     const pointer = fabricCanvas.getPointer(opt.e);
-    if (state.currentTool === 'text') addTextComment(pointer.x, pointer.y);
-    else if (state.currentTool === 'rectangle') addRectangle(pointer.x, pointer.y);
-    else if (state.currentTool === 'eraser' && opt.target) {
+    if (state.currentTool === 'text' || state.currentTool === 'comment') {
+        addTextComment(pointer.x, pointer.y);
+    } else if (state.currentTool === 'rectangle') {
+        addRectangle(pointer.x, pointer.y);
+    } else if (state.currentTool === 'eraser' && opt.target) {
         pushToUndoStack({ type: 'remove', objectId: opt.target.id || generateId(), objectData: opt.target.toJSON(['id', 'isComment', 'commentPage', 'anchorRect']), page: state.currentPage });
         fabricCanvas.remove(opt.target);
     }
