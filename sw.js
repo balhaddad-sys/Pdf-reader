@@ -1,12 +1,15 @@
 // Service Worker for Compliance Document Reader
-const CACHE_NAME = 'compliance-reader-v1';
+// BUMP THIS VERSION when you deploy changes!
+const CACHE_NAME = 'compliance-reader-v2';
+
+// Use relative paths for GitHub Pages compatibility
 const STATIC_ASSETS = [
-    '/',
-    '/index.html',
-    '/css/styles.css',
-    '/js/storage.js',
-    '/js/app.js',
-    '/manifest.json',
+    './',
+    './index.html',
+    './css/styles.css',
+    './js/storage.js',
+    './js/app.js',
+    './manifest.json',
     'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Source+Sans+3:wght@300;400;500;600&display=swap'
 ];
 
@@ -22,10 +25,8 @@ self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
             .then((cache) => {
-                // Cache static assets
                 return cache.addAll(STATIC_ASSETS)
                     .then(() => {
-                        // Try to cache CDN assets (may fail due to CORS)
                         return Promise.allSettled(
                             CDN_ASSETS.map(url => 
                                 cache.add(url).catch(err => {
@@ -54,14 +55,45 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// Fetch event - serve from cache, fallback to network
+// Fetch event - NETWORK-FIRST for app shell, cache-first for others
 self.addEventListener('fetch', (event) => {
-    // Skip non-GET requests
     if (event.request.method !== 'GET') return;
-    
-    // Skip chrome-extension and other non-http requests
     if (!event.request.url.startsWith('http')) return;
 
+    const url = new URL(event.request.url);
+    
+    // Check if this is an app shell file (HTML, JS, CSS)
+    const isAppShell =
+        url.pathname.endsWith('/') ||
+        url.pathname.endsWith('/index.html') ||
+        url.pathname.endsWith('index.html') ||
+        url.pathname.endsWith('/js/app.js') ||
+        url.pathname.endsWith('/js/storage.js') ||
+        url.pathname.endsWith('/css/styles.css') ||
+        url.pathname.endsWith('/manifest.json') ||
+        url.pathname.endsWith('.js') ||
+        url.pathname.endsWith('.css') ||
+        url.pathname.endsWith('.html');
+
+    if (isAppShell) {
+        // NETWORK-FIRST: Always try to get fresh version, fall back to cache
+        event.respondWith(
+            fetch(event.request)
+                .then((response) => {
+                    // Cache the fresh response
+                    const copy = response.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                    return response;
+                })
+                .catch(() => {
+                    // Network failed, try cache
+                    return caches.match(event.request);
+                })
+        );
+        return;
+    }
+
+    // CACHE-FIRST for everything else (images, fonts, CDN libs)
     event.respondWith(
         caches.match(event.request)
             .then((cachedResponse) => {
@@ -71,15 +103,11 @@ self.addEventListener('fetch', (event) => {
 
                 return fetch(event.request)
                     .then((response) => {
-                        // Don't cache non-successful responses
-                        if (!response || response.status !== 200 || response.type !== 'basic') {
+                        if (!response || response.status !== 200) {
                             return response;
                         }
 
-                        // Clone the response
                         const responseToCache = response.clone();
-
-                        // Cache the fetched response
                         caches.open(CACHE_NAME)
                             .then((cache) => {
                                 cache.put(event.request, responseToCache);
@@ -88,9 +116,9 @@ self.addEventListener('fetch', (event) => {
                         return response;
                     })
                     .catch(() => {
-                        // Return offline fallback for HTML pages
-                        if (event.request.headers.get('accept').includes('text/html')) {
-                            return caches.match('/index.html');
+                        // Offline fallback for HTML
+                        if (event.request.headers.get('accept')?.includes('text/html')) {
+                            return caches.match('./index.html');
                         }
                     });
             })
