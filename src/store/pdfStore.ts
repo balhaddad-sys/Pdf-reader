@@ -22,6 +22,8 @@ interface PDFState {
   viewMode: ViewMode
   bookmarks: number[]
   useSerifFont: boolean
+  isLoading: boolean
+  error: string | null
 
   loadDocument: (source: string | ArrayBuffer) => Promise<void>
   closeDocument: () => void
@@ -36,6 +38,7 @@ interface PDFState {
   setViewMode: (mode: ViewMode) => void
   toggleBookmark: (page: number) => void
   toggleSerifFont: () => void
+  clearError: () => void
 }
 
 const SCALE_VALUES = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4]
@@ -52,49 +55,71 @@ export const usePDFStore = create<PDFState>()((set, get) => ({
   viewMode: 'single',
   bookmarks: [],
   useSerifFont: false,
+  isLoading: false,
+  error: null,
 
   loadDocument: async (source) => {
-    const loadingTask = pdfjsLib.getDocument({
-      data: source instanceof ArrayBuffer ? source : undefined,
-      url: typeof source === 'string' ? source : undefined,
-      cMapUrl: 'https://unpkg.com/pdfjs-dist@latest/cmaps/',
-      cMapPacked: true,
-    })
+    try {
+      console.log('Starting PDF load...')
+      set({ isLoading: true, error: null })
 
-    const proxy = await loadingTask.promise
-    const metadata = await proxy.getMetadata()
-
-    const pageInfos: PageInfo[] = []
-    let offsetY = 0
-
-    for (let i = 1; i <= proxy.numPages; i++) {
-      const page = await proxy.getPage(i)
-      const viewport = page.getViewport({ scale: 1 })
-      pageInfos.push({
-        pageNumber: i,
-        dimensions: { width: viewport.width, height: viewport.height, rotation: page.rotate },
-        offsetY,
+      const loadingTask = pdfjsLib.getDocument({
+        data: source instanceof ArrayBuffer ? source : undefined,
+        url: typeof source === 'string' ? source : undefined,
+        cMapUrl: 'https://unpkg.com/pdfjs-dist@latest/cmaps/',
+        cMapPacked: true,
       })
-      offsetY += viewport.height + 16
-    }
 
-    set({
-      document: {
-        proxy,
-        numPages: proxy.numPages,
-        metadata: {
-          title: (metadata?.info as Record<string, unknown>)?.Title as string,
-          author: (metadata?.info as Record<string, unknown>)?.Author as string,
+      const proxy = await loadingTask.promise
+      console.log('PDF loaded successfully, pages:', proxy.numPages)
+
+      const metadata = await proxy.getMetadata()
+
+      const pageInfos: PageInfo[] = []
+      let offsetY = 0
+
+      for (let i = 1; i <= proxy.numPages; i++) {
+        const page = await proxy.getPage(i)
+        const viewport = page.getViewport({ scale: 1 })
+        pageInfos.push({
+          pageNumber: i,
+          dimensions: { width: viewport.width, height: viewport.height, rotation: page.rotate },
+          offsetY,
+        })
+        offsetY += viewport.height + 16
+      }
+
+      set({
+        document: {
+          proxy,
+          numPages: proxy.numPages,
+          metadata: {
+            title: (metadata?.info as Record<string, unknown>)?.Title as string,
+            author: (metadata?.info as Record<string, unknown>)?.Author as string,
+          },
         },
-      },
-      pageInfos,
-      currentPage: 1,
-    })
+        pageInfos,
+        currentPage: 1,
+        isLoading: false,
+        error: null,
+      })
+
+      console.log('PDF rendering complete')
+    } catch (error) {
+      console.error('Failed to load PDF:', error)
+      const errorMessage = error instanceof Error ? error.message : 'Failed to load PDF file'
+      set({
+        isLoading: false,
+        error: errorMessage,
+        document: null,
+        pageInfos: [],
+      })
+    }
   },
 
   closeDocument: () => {
     get().document?.proxy.destroy()
-    set({ document: null, pageInfos: [], currentPage: 1 })
+    set({ document: null, pageInfos: [], currentPage: 1, error: null })
   },
 
   setScale: (scale) => set({ scale: Math.max(0.25, Math.min(5, scale)) }),
@@ -128,4 +153,5 @@ export const usePDFStore = create<PDFState>()((set, get) => ({
         : [...s.bookmarks, page].sort((a, b) => a - b),
     })),
   toggleSerifFont: () => set((s) => ({ useSerifFont: !s.useSerifFont })),
+  clearError: () => set({ error: null }),
 }))
