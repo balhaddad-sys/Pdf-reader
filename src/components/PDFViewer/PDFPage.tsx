@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useCallback, useState } from 'react'
 import { usePDFStore } from '@/store/pdfStore'
 import { usePDFPage } from '@/hooks/usePDFPage'
 import AnnotationLayer from '../Annotations/AnnotationLayer'
@@ -13,6 +13,7 @@ interface PDFPageProps {
 function PDFPage({ pageNumber, scale, flipDirection, isBookmarked }: PDFPageProps) {
   const document = usePDFStore((state) => state.document?.proxy)
   const rotation = usePDFStore((state) => state.rotation)
+  const [mousePos, setMousePos] = useState({ x: 50, y: 50 })
 
   const { canvasRef, textLayerRef, isRendering } = usePDFPage({
     document: document ?? null,
@@ -23,12 +24,26 @@ function PDFPage({ pageNumber, scale, flipDirection, isBookmarked }: PDFPageProp
 
   const flipClass = flipDirection === 'next' ? 'page-flip-next' : flipDirection === 'prev' ? 'page-flip-prev' : ''
 
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    setMousePos({ x, y })
+  }, [])
+
   return (
     <div
-      className={`pdf-page-container page-curl-effect relative mx-auto my-6 ${flipClass}`}
+      className={`pdf-page-container page-curl-effect page-dynamic-light page-spotlight relative mx-auto my-6 ${flipClass}`}
       data-page-number={pageNumber}
       role="region"
       aria-label={`Page ${pageNumber}`}
+      onMouseMove={handleMouseMove}
+      style={{
+        '--mouse-x': `${mousePos.x}%`,
+        '--mouse-y': `${mousePos.y}%`,
+        '--spotlight-x': `${mousePos.x}%`,
+        '--spotlight-y': `${mousePos.y}%`,
+      } as React.CSSProperties}
     >
       <canvas ref={canvasRef} className="block rounded-lg" aria-hidden="true" />
       <div

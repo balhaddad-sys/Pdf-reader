@@ -13,6 +13,7 @@ export default function PDFViewer() {
   const viewerRef = useRef<HTMLDivElement>(null)
   const { document, scale, currentPage, setCurrentPage, loadDocument, viewMode, bookmarks, isLoading, error, clearError } = usePDFStore()
   const [pageFlipDirection, setPageFlipDirection] = useState<'next' | 'prev' | null>(null)
+  const [showProgressTooltip, setShowProgressTooltip] = useState(false)
 
   const scrollToPage = useCallback(
     (pageNumber: number, direction?: 'next' | 'prev') => {
@@ -229,7 +230,13 @@ export default function PDFViewer() {
       <div
         className="reading-progress-bar"
         style={{ transform: `scaleX(${readingProgress / 100})` }}
+        onMouseEnter={() => setShowProgressTooltip(true)}
+        onMouseLeave={() => setShowProgressTooltip(false)}
       />
+      {/* Progress Tooltip */}
+      <div className={`progress-tooltip ${showProgressTooltip ? 'show' : ''}`}>
+        Page {currentPage} of {document.numPages} ({Math.round(readingProgress)}%)
+      </div>
       <PDFSidebar onPageClick={scrollToPage} currentPage={currentPage} />
       <div className="flex-1 flex flex-col min-w-0">
         <PDFToolbar onPageChange={(page) => scrollToPage(page)} currentPage={currentPage} totalPages={document.numPages} />
