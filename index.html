@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -765,6 +765,107 @@ body {
     font-size: 0.85rem;
     line-height: 1.6;
 }
+.no-comments .hint {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    opacity: 0.7;
+    text-align: left;
+}
+
+.comment-quote {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-style: italic;
+    padding: 8px 12px;
+    background: rgba(184, 147, 92, 0.1);
+    border-left: 2px solid var(--gold);
+    margin-bottom: 8px;
+    border-radius: 0 4px 4px 0;
+    line-height: 1.4;
+}
+
+.comment-highlight {
+    animation: comment-pulse 0.5s ease-in-out 2;
+}
+
+@keyframes comment-pulse {
+    0%, 100% { background: rgba(255,255,255,0.03); }
+    50% { background: rgba(184, 147, 92, 0.2); }
+}
+
+.highlights-summary {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    padding: 12px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    margin-top: 8px;
+}
+
+/* Comment Popup */
+#comment-popup {
+    position: fixed;
+    z-index: 1000;
+    background: var(--surface-dark);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 4px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+#comment-popup.visible {
+    display: flex;
+}
+
+.comment-popup-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.15s;
+    white-space: nowrap;
+}
+
+.comment-popup-btn:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.comment-popup-btn.highlight-only {
+    color: var(--gold);
+}
+
+/* Make text layer selectable */
+.text-layer {
+    position: absolute;
+    top: 0; left: 0;
+    overflow: hidden;
+    opacity: 0.2;
+    line-height: 1.0;
+    pointer-events: auto !important;
+    touch-action: auto;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+}
+
+.text-layer > span {
+    position: absolute;
+    white-space: pre;
+    pointer-events: auto;
+    user-select: text;
+}
+
+.text-layer ::selection {
+    background: rgba(184, 147, 92, 0.4);
+}
 
 /* ==================== MODALS ==================== */
 .modal {
@@ -1148,7 +1249,6 @@ body {
                         <button class="tool-btn active" data-tool="select" title="Select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>Select</button>
                         <button class="tool-btn" data-tool="pen" title="Pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>Pen</button>
                         <button class="tool-btn" data-tool="highlight" title="Highlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 01-2.8 0l-5.2-5.2a2 2 0 010-2.8L14 4"/></svg>Highlight</button>
-                        <button class="tool-btn" data-tool="comment" title="Comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Comment</button>
                         <button class="tool-btn" data-tool="rectangle" title="Rectangle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Rectangle</button>
                         <button class="tool-btn" data-tool="eraser" title="Eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16a1.4 1.4 0 010-2l9-9 7 7-6 8z"/></svg>Eraser</button>
                     </div>
@@ -1165,7 +1265,7 @@ body {
                 </div>
                 <div class="pdf-viewport" id="pdf-viewport"><div class="document-container" id="document-container"><div class="paper-frame" id="paper-frame"><canvas id="pdf-canvas"></canvas><div class="text-layer" id="text-layer"></div><canvas id="fabric-canvas"></canvas></div></div></div>
             </main>
-            <aside class="comments-panel" id="comments-panel"><div class="comments-header"><h3>Comments</h3><button class="close-panel" id="close-comments"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="comments-list" id="comments-list"><div class="no-comments">No comments yet.<br><small>Select the Comment tool and tap on the document to add one.</small></div></div></aside>
+            <aside class="comments-panel" id="comments-panel"><div class="comments-header"><h3>Comments</h3><button class="close-panel" id="close-comments"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="comments-list" id="comments-list"><div class="no-comments"><p>No comments yet.</p><p class="hint"><strong>To add a comment:</strong><br>1. Select text in the document<br>2. Tap "Add Comment" in the popup</p></div></div></aside>
         </div>
     </div>
     <button class="mobile-sidebar-toggle" id="mobile-sidebar-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></button>
@@ -1985,6 +2085,7 @@ async function init() {
     await StorageService.init();
     setupEventListeners();
     initFabricCanvas();
+    setupTextSelectionComments();
     loadLibrary();
     setupDragAndDrop();
 }
@@ -2444,7 +2545,10 @@ async function renderPage(pageNum) {
     // 4. Load annotations
     await loadPageAnnotations(pageNum);
     
-    // 5. Update UI
+    // 5. Redraw comment highlights
+    redrawHighlightsForPage();
+    
+    // 6. Update UI
     elements.pageInput.value = pageNum;
     const zoomPercent = Math.round(state.scale * 100);
     elements.zoomDisplay.textContent = zoomPercent + '%';
@@ -2720,37 +2824,254 @@ function handleCanvasMouseDown(opt) {
     }
 }
 function addTextComment(x, y) {
-    // On mobile, use prompt for comment text
-    const text = window.prompt('Add comment', '');
+    // This function is now only a fallback - main flow is through text selection
+    const text = window.prompt('Add comment (tip: select text first for linked highlights)', '');
     if (!text || !text.trim()) return;
     
-    // Create comment object (stored in state, not on Fabric canvas)
     const comment = {
         id: generateId(),
         page: state.currentPage,
         text: text.trim(),
         anchor: { x, y },
+        highlightRects: null, // No text selection
+        selectedText: null,
         createdAt: new Date().toISOString()
     };
     
-    // Add to state.comments
     if (!state.comments) state.comments = [];
     state.comments.push(comment);
-    
-    // Save to annotations
     saveCommentsToAnnotations();
-    
-    // Update UI
     updateCommentsList();
     showToast('Comment added', 'success');
-    
-    // Switch back to hand/select tool
     setTool(state.isMobile ? 'hand' : 'select');
     
-    // Open comments panel to show the new comment
     if (!elements.commentsPanel.classList.contains('visible')) {
         toggleCommentsPanel();
     }
+}
+
+// ==================== TEXT SELECTION COMMENT SYSTEM ====================
+function setupTextSelectionComments() {
+    // Listen for text selection on the text layer
+    document.addEventListener('mouseup', handleTextSelection);
+    document.addEventListener('touchend', handleTextSelection);
+}
+
+function handleTextSelection(e) {
+    // Only handle if we have a PDF loaded
+    if (!state.pdfDoc) return;
+    
+    // Check if selection is within the text layer or paper frame
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed || !selection.toString().trim()) {
+        hideCommentPopup();
+        return;
+    }
+    
+    const selectedText = selection.toString().trim();
+    if (!selectedText) return;
+    
+    // Check if selection is within our document
+    const range = selection.getRangeAt(0);
+    const container = range.commonAncestorContainer;
+    const isInDocument = elements.textLayer?.contains(container) || 
+                         elements.paperFrame?.contains(container);
+    
+    if (!isInDocument) {
+        hideCommentPopup();
+        return;
+    }
+    
+    // Get the bounding rects of the selection
+    const rects = Array.from(range.getClientRects());
+    if (rects.length === 0) return;
+    
+    // Store selection data
+    state.pendingSelection = {
+        text: selectedText,
+        rects: rects.map(r => {
+            const paperRect = elements.paperFrame.getBoundingClientRect();
+            return {
+                x: r.left - paperRect.left,
+                y: r.top - paperRect.top,
+                width: r.width,
+                height: r.height
+            };
+        }),
+        page: state.currentPage
+    };
+    
+    // Show comment popup near the selection
+    showCommentPopup(rects[rects.length - 1]);
+}
+
+function showCommentPopup(rect) {
+    let popup = document.getElementById('comment-popup');
+    if (!popup) {
+        popup = document.createElement('div');
+        popup.id = 'comment-popup';
+        popup.innerHTML = `
+            <button class="comment-popup-btn" id="add-comment-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+                </svg>
+                Add Comment
+            </button>
+            <button class="comment-popup-btn highlight-only" id="highlight-only-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 01-2.8 0l-5.2-5.2a2 2 0 010-2.8L14 4"/>
+                </svg>
+                Highlight Only
+            </button>
+        `;
+        document.body.appendChild(popup);
+        
+        document.getElementById('add-comment-btn').addEventListener('click', () => {
+            addCommentFromSelection();
+        });
+        
+        document.getElementById('highlight-only-btn').addEventListener('click', () => {
+            addHighlightOnly();
+        });
+    }
+    
+    // Position popup below the selection
+    const viewportRect = elements.pdfViewport.getBoundingClientRect();
+    popup.style.left = Math.min(rect.right, viewportRect.right - 160) + 'px';
+    popup.style.top = (rect.bottom + 8) + 'px';
+    popup.classList.add('visible');
+}
+
+function hideCommentPopup() {
+    const popup = document.getElementById('comment-popup');
+    if (popup) popup.classList.remove('visible');
+    state.pendingSelection = null;
+}
+
+function addCommentFromSelection() {
+    if (!state.pendingSelection) return;
+    
+    const commentText = window.prompt('Add your comment:', '');
+    if (!commentText || !commentText.trim()) {
+        hideCommentPopup();
+        window.getSelection()?.removeAllRanges();
+        return;
+    }
+    
+    const comment = {
+        id: generateId(),
+        page: state.pendingSelection.page,
+        text: commentText.trim(),
+        selectedText: state.pendingSelection.text,
+        highlightRects: state.pendingSelection.rects,
+        highlightColor: state.highlightColor,
+        createdAt: new Date().toISOString()
+    };
+    
+    if (!state.comments) state.comments = [];
+    state.comments.push(comment);
+    
+    // Draw the highlight on fabric canvas
+    drawHighlightForComment(comment);
+    
+    saveCommentsToAnnotations();
+    updateCommentsList();
+    
+    hideCommentPopup();
+    window.getSelection()?.removeAllRanges();
+    showToast('Comment added', 'success');
+    
+    // Open comments panel
+    if (!elements.commentsPanel.classList.contains('visible')) {
+        toggleCommentsPanel();
+    }
+}
+
+function addHighlightOnly() {
+    if (!state.pendingSelection) return;
+    
+    const comment = {
+        id: generateId(),
+        page: state.pendingSelection.page,
+        text: '', // No comment text
+        selectedText: state.pendingSelection.text,
+        highlightRects: state.pendingSelection.rects,
+        highlightColor: state.highlightColor,
+        isHighlightOnly: true,
+        createdAt: new Date().toISOString()
+    };
+    
+    if (!state.comments) state.comments = [];
+    state.comments.push(comment);
+    
+    drawHighlightForComment(comment);
+    saveCommentsToAnnotations();
+    updateCommentsList();
+    
+    hideCommentPopup();
+    window.getSelection()?.removeAllRanges();
+    showToast('Text highlighted', 'success');
+}
+
+function drawHighlightForComment(comment) {
+    if (!fabricCanvas || !comment.highlightRects) return;
+    
+    comment.highlightRects.forEach(rect => {
+        const highlight = new fabric.Rect({
+            left: rect.x,
+            top: rect.y,
+            width: rect.width,
+            height: rect.height,
+            fill: comment.highlightColor || state.highlightColor,
+            selectable: true,
+            evented: true,
+            commentId: comment.id,
+            isCommentHighlight: true,
+            id: generateId()
+        });
+        
+        // Click handler to show comment
+        highlight.on('mousedown', () => {
+            scrollToCommentInPanel(comment.id);
+        });
+        
+        fabricCanvas.add(highlight);
+    });
+    
+    fabricCanvas.renderAll();
+    saveCurrentPageAnnotations();
+}
+
+function scrollToCommentInPanel(commentId) {
+    // Open panel if closed
+    if (!elements.commentsPanel.classList.contains('visible')) {
+        toggleCommentsPanel();
+    }
+    
+    // Find and highlight the comment
+    const commentEl = document.querySelector(`.comment-item[data-id="${commentId}"]`);
+    if (commentEl) {
+        commentEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        commentEl.classList.add('comment-highlight');
+        setTimeout(() => commentEl.classList.remove('comment-highlight'), 2000);
+    }
+}
+
+function redrawHighlightsForPage() {
+    if (!fabricCanvas) return;
+    
+    // Find comments for current page with highlights
+    const pageComments = (state.comments || []).filter(c => 
+        c.page === state.currentPage && c.highlightRects
+    );
+    
+    pageComments.forEach(comment => {
+        // Check if highlight already exists
+        const existing = fabricCanvas.getObjects().find(o => o.commentId === comment.id);
+        if (!existing) {
+            drawHighlightForComment(comment);
+        }
+    });
 }
 
 function saveCommentsToAnnotations() {
@@ -2770,6 +3091,13 @@ function saveCommentsToAnnotations() {
         }
         if (typeof state.annotations[pageNum] === 'object') {
             state.annotations[pageNum].__comments = commentsByPage[pageNum];
+        }
+    });
+    
+    // Also clear comments from pages that no longer have any
+    Object.keys(state.annotations).forEach(pageNum => {
+        if (!commentsByPage[pageNum] && state.annotations[pageNum]?.__comments) {
+            state.annotations[pageNum].__comments = [];
         }
     });
     
@@ -2921,31 +3249,56 @@ function updateCommentsList() {
 
     rebuildCommentsIndex();
 
-    const comments = state.comments || [];
-    if (comments.length === 0) {
-        elements.commentsList.innerHTML = '<div class="no-comments">No comments yet.<br><small>Select the Comment tool and tap on the document to add one.</small></div>';
+    const comments = (state.comments || []).filter(c => !c.isHighlightOnly || c.text);
+    const highlightCount = (state.comments || []).filter(c => c.isHighlightOnly && !c.text).length;
+    
+    if (comments.length === 0 && highlightCount === 0) {
+        elements.commentsList.innerHTML = `
+            <div class="no-comments">
+                <p>No comments yet.</p>
+                <p class="hint"><strong>To add a comment:</strong><br>
+                1. Select text in the document<br>
+                2. Tap "Add Comment" in the popup</p>
+            </div>`;
         return;
     }
 
-    elements.commentsList.innerHTML = comments.map((c) => `
-        <div class="comment-item" data-page="${c.page}" data-id="${c.id || ''}">
-            <div class="comment-header">
-                <span class="comment-page">Page ${c.page}</span>
-                <button class="comment-delete" data-id="${c.id}" title="Delete comment">×</button>
+    let html = '';
+    
+    if (comments.length > 0) {
+        html += comments.map((c) => `
+            <div class="comment-item" data-page="${c.page}" data-id="${c.id || ''}">
+                <div class="comment-header">
+                    <span class="comment-page">Page ${c.page}</span>
+                    <button class="comment-delete" data-id="${c.id}" title="Delete">×</button>
+                </div>
+                ${c.selectedText ? `<div class="comment-quote">"${escapeHtml(c.selectedText.substring(0, 100))}${c.selectedText.length > 100 ? '...' : ''}"</div>` : ''}
+                <div class="comment-text">${escapeHtml(c.text)}</div>
             </div>
-            <div class="comment-text">${escapeHtml(c.text)}</div>
-        </div>
-    `).join('');
+        `).join('');
+    }
+    
+    if (highlightCount > 0) {
+        html += `<div class="highlights-summary">${highlightCount} highlight${highlightCount > 1 ? 's' : ''} without comments</div>`;
+    }
+    
+    elements.commentsList.innerHTML = html;
 
     // Add click handlers
     document.querySelectorAll('.comment-item').forEach(item => {
         item.addEventListener('click', (e) => {
             if (e.target.classList.contains('comment-delete')) return;
             const page = parseInt(item.dataset.page, 10);
+            const commentId = item.dataset.id;
+            
             if (page !== state.currentPage) {
                 state.currentPage = page;
-                renderPage(page);
+                renderPage(page).then(() => {
+                    highlightCommentOnPage(commentId);
+                });
                 updateNavButtons();
+            } else {
+                highlightCommentOnPage(commentId);
             }
         });
     });
@@ -2954,16 +3307,63 @@ function updateCommentsList() {
     document.querySelectorAll('.comment-delete').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const id = btn.dataset.id;
-            deleteComment(id);
+            deleteComment(btn.dataset.id);
         });
     });
 }
 
+function highlightCommentOnPage(commentId) {
+    if (!fabricCanvas) return;
+    
+    // Find the highlight objects for this comment
+    const highlights = fabricCanvas.getObjects().filter(o => o.commentId === commentId);
+    
+    if (highlights.length > 0) {
+        // Flash the highlights
+        highlights.forEach(h => {
+            const originalOpacity = h.opacity;
+            h.set('opacity', 1);
+            fabricCanvas.renderAll();
+            
+            setTimeout(() => {
+                h.set('opacity', originalOpacity);
+                fabricCanvas.renderAll();
+            }, 300);
+            
+            setTimeout(() => {
+                h.set('opacity', 1);
+                fabricCanvas.renderAll();
+            }, 600);
+            
+            setTimeout(() => {
+                h.set('opacity', originalOpacity);
+                fabricCanvas.renderAll();
+            }, 900);
+        });
+        
+        // Scroll to the highlight
+        const firstHighlight = highlights[0];
+        const scrollTop = firstHighlight.top - 100;
+        elements.pdfViewport.scrollTo({
+            top: scrollTop,
+            behavior: 'smooth'
+        });
+    }
+}
+
 function deleteComment(id) {
     if (!id) return;
+    
+    // Remove highlight objects from canvas
+    if (fabricCanvas) {
+        const highlights = fabricCanvas.getObjects().filter(o => o.commentId === id);
+        highlights.forEach(h => fabricCanvas.remove(h));
+        fabricCanvas.renderAll();
+    }
+    
     state.comments = (state.comments || []).filter(c => c.id !== id);
     saveCommentsToAnnotations();
+    saveCurrentPageAnnotations();
     updateCommentsList();
     showToast('Comment deleted', 'info');
 }
