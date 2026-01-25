@@ -577,3 +577,389 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--ink-light);
 }
+
+/* ==================== MOBILE COMPATIBILITY ==================== */
+
+/* Mobile Toggle Button */
+.mobile-sidebar-toggle {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 56px;
+    height: 56px;
+    background: var(--gold-rich);
+    border: none;
+    border-radius: 50%;
+    color: var(--ink-black);
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+
+.mobile-sidebar-toggle:active {
+    transform: scale(0.95);
+}
+
+.mobile-sidebar-toggle svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* Mobile Overlay */
+.mobile-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+}
+
+.mobile-overlay.visible {
+    display: block;
+}
+
+/* ==================== TABLET & MOBILE ==================== */
+@media (max-width: 1024px) {
+    /* Header adjustments */
+    .app-header {
+        padding: 0 12px;
+        height: 60px;
+    }
+
+    .brand-name {
+        font-size: 1.1rem;
+    }
+
+    .brand-tagline {
+        display: none;
+    }
+
+    .header-actions {
+        gap: 8px;
+    }
+
+    .btn {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+    }
+
+    .btn span {
+        display: none;
+    }
+
+    /* Sidebar becomes overlay on tablet/mobile */
+    .sidebar {
+        position: fixed;
+        left: -280px;
+        top: 60px;
+        bottom: 0;
+        width: 280px;
+        z-index: 1000;
+        transition: left 0.3s ease;
+        box-shadow: 4px 0 12px rgba(0,0,0,0.3);
+    }
+
+    .sidebar.visible {
+        left: 0;
+    }
+
+    /* Show mobile toggle */
+    .mobile-sidebar-toggle {
+        display: flex;
+    }
+
+    /* Comments panel also becomes overlay */
+    .comments-panel {
+        position: fixed;
+        right: -320px;
+        top: 60px;
+        bottom: 0;
+        z-index: 1000;
+        transition: right 0.3s ease;
+        box-shadow: -4px 0 12px rgba(0,0,0,0.3);
+    }
+
+    .comments-panel.visible {
+        right: 0;
+    }
+
+    /* Toolbar adjustments */
+    .toolbar {
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 8px;
+    }
+
+    .toolbar-group {
+        gap: 6px;
+    }
+
+    .fit-btn {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+    }
+
+    .page-input {
+        width: 36px;
+        font-size: 0.8rem;
+    }
+
+    /* PDF Viewport */
+    .pdf-viewport {
+        padding: 16px;
+    }
+}
+
+/* ==================== MOBILE ONLY ==================== */
+@media (max-width: 768px) {
+    /* Header */
+    .app-header {
+        height: 56px;
+        padding: 0 8px;
+    }
+
+    .brand-name {
+        font-size: 1rem;
+    }
+
+    .header-actions .btn:not(.btn-primary) {
+        display: none;
+    }
+
+    .btn-primary {
+        padding: 6px 10px;
+        font-size: 0.75rem;
+    }
+
+    /* Toolbar - single row, compact */
+    .toolbar {
+        padding: 6px 8px;
+    }
+
+    .page-nav {
+        gap: 4px;
+    }
+
+    .nav-btn {
+        width: 28px;
+        height: 28px;
+    }
+
+    .nav-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .page-indicator {
+        font-size: 0.75rem;
+        gap: 4px;
+    }
+
+    .page-input {
+        width: 32px;
+        padding: 3px 6px;
+        font-size: 0.75rem;
+    }
+
+    .zoom-btn {
+        width: 24px;
+        height: 24px;
+        font-size: 0.9rem;
+    }
+
+    .zoom-display {
+        min-width: 40px;
+        font-size: 0.75rem;
+    }
+
+    .fit-btn {
+        display: none;
+    }
+
+    /* PDF Viewport */
+    .pdf-viewport {
+        padding: 12px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 100%;
+        left: -100%;
+        max-width: 320px;
+    }
+
+    .sidebar-section {
+        padding: 16px;
+    }
+
+    .tool-grid {
+        gap: 8px;
+    }
+
+    .tool-btn {
+        padding: 14px 10px;
+        font-size: 0.75rem;
+    }
+
+    .tool-btn svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .color-swatch {
+        width: 32px;
+        height: 32px;
+    }
+
+    .stroke-btn {
+        padding: 10px;
+        font-size: 0.8rem;
+    }
+
+    /* Comments panel */
+    .comments-panel {
+        width: 100%;
+        right: -100%;
+        max-width: 320px;
+    }
+
+    /* Mobile toggle button */
+    .mobile-sidebar-toggle {
+        bottom: 16px;
+        left: 16px;
+        width: 52px;
+        height: 52px;
+    }
+
+    /* Empty state */
+    .empty-state {
+        padding: 20px;
+    }
+
+    .empty-state-icon {
+        width: 60px;
+        height: 60px;
+    }
+
+    .empty-state h2 {
+        font-size: 1.2rem;
+    }
+
+    .empty-state p {
+        font-size: 0.85rem;
+    }
+
+    /* Touch-friendly sizing */
+    .btn,
+    .tool-btn,
+    .color-swatch,
+    .nav-btn,
+    .zoom-btn {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+
+/* ==================== SMALL MOBILE ==================== */
+@media (max-width: 480px) {
+    .app-header {
+        height: 52px;
+    }
+
+    .brand-name {
+        font-size: 0.9rem;
+    }
+
+    .btn-primary {
+        padding: 5px 8px;
+        font-size: 0.7rem;
+    }
+
+    .toolbar {
+        padding: 4px 6px;
+    }
+
+    .page-nav {
+        gap: 3px;
+    }
+
+    .nav-btn {
+        width: 26px;
+        height: 26px;
+    }
+
+    .page-input {
+        width: 28px;
+        font-size: 0.7rem;
+    }
+
+    .zoom-btn {
+        width: 22px;
+        height: 22px;
+    }
+
+    .zoom-display {
+        font-size: 0.7rem;
+        min-width: 35px;
+    }
+
+    .pdf-viewport {
+        padding: 8px;
+    }
+
+    .mobile-sidebar-toggle {
+        width: 48px;
+        height: 48px;
+        bottom: 12px;
+        left: 12px;
+    }
+
+    .mobile-sidebar-toggle svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+/* ==================== LANDSCAPE MOBILE ==================== */
+@media (max-width: 768px) and (orientation: landscape) {
+    .app-header {
+        height: 48px;
+    }
+
+    .toolbar {
+        padding: 4px 8px;
+    }
+
+    .pdf-viewport {
+        padding: 8px;
+    }
+
+    .sidebar {
+        top: 48px;
+    }
+
+    .comments-panel {
+        top: 48px;
+    }
+}
+
+/* ==================== PREVENT TEXT SELECTION ON MOBILE ==================== */
+@media (max-width: 768px) {
+    .tool-btn,
+    .nav-btn,
+    .zoom-btn,
+    .fit-btn,
+    .btn {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+    }
+}
