@@ -6,6 +6,7 @@ import PDFToolbar from './PDFToolbar'
 import PDFSidebar from './PDFSidebar'
 import SearchPanel from './SearchPanel'
 import { useSwipeGesture } from '@/hooks/useSwipeGesture'
+import { usePinchZoom } from '@/hooks/usePinchZoom'
 
 export default function PDFViewer() {
   const virtuosoRef = useRef<VirtuosoHandle>(null)
@@ -104,6 +105,7 @@ export default function PDFViewer() {
   )
 
   useSwipeGesture(viewerRef, handleSwipe)
+  usePinchZoom(viewerRef)
 
   // Show loading state
   if (isLoading) {
@@ -219,8 +221,15 @@ export default function PDFViewer() {
 
   const totalItems = document ? (viewMode === 'spread' ? Math.ceil(document.numPages / 2) : document.numPages) : 0
 
+  const readingProgress = document ? (currentPage / document.numPages) * 100 : 0
+
   return (
     <div className="flex h-screen bg-gray-100 dark:bg-gray-900 sepia:bg-[#F4E8D8] overflow-hidden">
+      {/* Reading Progress Bar */}
+      <div
+        className="reading-progress-bar"
+        style={{ transform: `scaleX(${readingProgress / 100})` }}
+      />
       <PDFSidebar onPageClick={scrollToPage} currentPage={currentPage} />
       <div className="flex-1 flex flex-col min-w-0">
         <PDFToolbar onPageChange={(page) => scrollToPage(page)} currentPage={currentPage} totalPages={document.numPages} />

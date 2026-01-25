@@ -51,7 +51,7 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
     <div className="toolbar flex items-center gap-2 px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
       <button
         onClick={toggleSidebar}
-        className="icon-btn"
+        className="icon-btn glow-effect"
         aria-label="Toggle sidebar"
         title="Toggle sidebar (Ctrl+B)"
       >
@@ -61,21 +61,37 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
       <div className="toolbar-divider" />
 
       {/* Zoom Controls */}
-      <div className="flex items-center gap-1">
+      <div className="zoom-slider-container flex items-center gap-2">
         <button
           onClick={zoomOut}
-          className="icon-btn"
+          className="icon-btn glow-effect"
           aria-label="Zoom out"
           title="Zoom out (Ctrl+-)"
         >
           <ZoomOut className="w-5 h-5" />
         </button>
+        <input
+          type="range"
+          min="25"
+          max="500"
+          value={Math.round(scale * 100)}
+          onChange={(e) => {
+            const newScale = parseInt(e.target.value, 10) / 100
+            usePDFStore.getState().setScale(newScale)
+          }}
+          className="zoom-slider"
+          style={{
+            background: `linear-gradient(to right, var(--color-accent) 0%, var(--color-accent) ${((scale - 0.25) / (5 - 0.25)) * 100}%, var(--color-border) ${((scale - 0.25) / (5 - 0.25)) * 100}%, var(--color-border) 100%)`
+          }}
+          aria-label="Zoom level"
+          title={`Zoom: ${Math.round(scale * 100)}%`}
+        />
         <span className="px-3 py-1 min-w-[65px] text-center text-sm font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-md">
           {Math.round(scale * 100)}%
         </span>
         <button
           onClick={zoomIn}
-          className="icon-btn"
+          className="icon-btn glow-effect"
           aria-label="Zoom in"
           title="Zoom in (Ctrl++)"
         >
@@ -90,7 +106,7 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
-          className="icon-btn disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:scale-100"
+          className="icon-btn glow-effect disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:scale-100"
           aria-label="Previous page"
           title="Previous page (←)"
         >
@@ -102,14 +118,14 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
           min={1}
           max={totalPages}
           onChange={(e) => onPageChange(parseInt(e.target.value, 10))}
-          className="input w-14 px-2 py-1 text-center text-sm"
+          className="input w-14 px-2 py-1 text-center text-sm glow-effect"
           aria-label="Current page"
         />
         <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">/ {totalPages}</span>
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
-          className="icon-btn disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:scale-100"
+          className="icon-btn glow-effect disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:scale-100"
           aria-label="Next page"
           title="Next page (→)"
         >
@@ -122,7 +138,7 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
       {/* Rotate */}
       <button
         onClick={rotateClockwise}
-        className="icon-btn"
+        className="icon-btn glow-effect"
         aria-label="Rotate clockwise"
         title="Rotate clockwise (Ctrl+R)"
       >
@@ -166,7 +182,7 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
       {/* Bookmark Current Page */}
       <button
         onClick={() => toggleBookmark(currentPage)}
-        className={`icon-btn ${isBookmarked ? 'active' : ''}`}
+        className={`icon-btn glow-effect ${isBookmarked ? 'active' : ''}`}
         aria-label={isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
         title={isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
       >
@@ -176,7 +192,7 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
       {/* View Mode Toggle */}
       <button
         onClick={() => setViewMode(viewMode === 'single' ? 'spread' : 'single')}
-        className={`icon-btn ${viewMode === 'spread' ? 'active' : ''}`}
+        className={`icon-btn glow-effect ${viewMode === 'spread' ? 'active' : ''}`}
         aria-label={viewMode === 'single' ? 'Switch to spread view' : 'Switch to single view'}
         title={viewMode === 'single' ? 'Spread view' : 'Single view'}
       >
@@ -186,7 +202,7 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
       {/* Serif Font Toggle */}
       <button
         onClick={toggleSerifFont}
-        className={`icon-btn ${useSerifFont ? 'active' : ''}`}
+        className={`icon-btn glow-effect ${useSerifFont ? 'active' : ''}`}
         aria-label={useSerifFont ? 'Switch to sans-serif' : 'Switch to serif font'}
         title={useSerifFont ? 'Sans-serif font' : 'Serif font'}
       >
@@ -198,7 +214,7 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
       {/* Theme Toggle */}
       <button
         onClick={cycleTheme}
-        className="icon-btn"
+        className="icon-btn glow-effect"
         aria-label="Change theme"
         title={`Current: ${theme} (click to cycle)`}
       >
@@ -232,7 +248,7 @@ export default function PDFToolbar({ currentPage, totalPages, onPageChange }: PD
       {/* Search */}
       <button
         onClick={toggleSearch}
-        className="icon-btn"
+        className="icon-btn glow-effect"
         aria-label="Search"
         title="Search (Ctrl+F)"
       >
