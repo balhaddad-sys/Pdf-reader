@@ -2,6 +2,7 @@
 // COMPLIANCE PDF READER - MAIN APPLICATION
 // Professional Document Reader with Annotations
 // ============================================
+console.log('APP VERSION 2025-01-25-v2 - Mobile PDF fix');
 
 // Initialize PDF.js worker
 pdfjsLib.GlobalWorkerOptions.workerSrc =
