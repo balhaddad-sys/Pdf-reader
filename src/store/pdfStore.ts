@@ -3,8 +3,9 @@ import * as pdfjsLib from 'pdfjs-dist'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { PageInfo, PDFMetadata } from '@/types/pdf'
 
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  `${import.meta.env.BASE_URL}pdf.worker.min.js`
+const workerSrc = `${import.meta.env.BASE_URL}pdf.worker.min.js`
+pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc
+console.log('PDF.js worker configured:', workerSrc)
 
 interface PDFState {
   document: { proxy: PDFDocumentProxy; numPages: number; metadata: PDFMetadata } | null

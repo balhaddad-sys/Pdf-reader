@@ -6,6 +6,8 @@ export default function App() {
   useKeyboardShortcuts()
 
   useEffect(() => {
+    console.log('PDF Reader App mounted successfully')
+    console.log('Base URL:', import.meta.env.BASE_URL)
     const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches
     document.documentElement.classList.toggle('dark', isDark)
 
