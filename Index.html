@@ -3,26 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="description" content="Premium PDF Reader with annotations, highlighting, and document management. All documents stay on your device.">
+    <meta name="description" content="Premium PDF Reader with annotations, highlighting, and document management.">
     <meta name="theme-color" content="#1A1917">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    
     <title>Compliance — Document Reader</title>
-
-    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B8935C' stroke-width='2'%3E%3Cpath d='M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3C/svg%3E">
-
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-    <!-- External Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
     <style>
 /* ============================================
    COMPLIANCE PDF READER - PREMIUM STYLES
@@ -1005,36 +996,24 @@ body {
         -webkit-tap-highlight-color: transparent;
     }
 }
-</style>
+    </style>
 </head>
 <body>
-    <!-- Hidden file input for PDF selection -->
-    <input type="file" id="file-input" accept=".pdf,application/pdf,application/x-pdf,application/octet-stream" style="display: none;">
-
-    <!-- LIBRARY VIEW (shown when no document is open) -->
+    <input type="file" id="file-input" accept=".pdf,application/pdf,application/x-pdf,application/octet-stream" style="display:none">
     <div class="library-view" id="library-view">
         <header class="library-header">
-            <div class="brand">
-                <span class="brand-name">Compliance</span>
-                <span class="brand-tagline">Document Reader</span>
-            </div>
+            <div class="brand"><span class="brand-name">Compliance</span><span class="brand-tagline">Document Reader</span></div>
             <div class="library-actions">
                 <div class="search-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"/>
-                        <path d="M21 21l-4.35-4.35"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
                     <input type="text" id="library-search" placeholder="Search documents...">
                 </div>
                 <button class="btn btn-primary" id="open-file-library-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 5v14M5 12h14"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                     Add Document
                 </button>
             </div>
         </header>
-
         <div class="library-content">
             <div class="library-tabs">
                 <button class="tab-btn active" data-filter="all">All Documents</button>
@@ -1043,298 +1022,72 @@ body {
             </div>
             <div class="document-grid" id="document-grid"></div>
             <div class="library-empty" id="library-empty">
-                <svg class="library-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                    <line x1="12" y1="18" x2="12" y2="12"/>
-                    <line x1="9" y1="15" x2="15" y2="15"/>
-                </svg>
+                <svg class="library-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
                 <h2>Your Document Library</h2>
                 <p>Drop a PDF here or click "Add Document" to get started</p>
-                <p class="privacy-note">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                        <path d="M7 11V7a5 5 0 0110 0v4"/>
-                    </svg>
-                    All documents stay on this device. Nothing is uploaded.
-                </p>
+                <p class="privacy-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>All documents stay on this device.</p>
             </div>
         </div>
     </div>
-
-    <!-- READER VIEW -->
-    <div class="reader-view" id="reader-view" style="display: none;">
+    <div class="reader-view" id="reader-view" style="display:none">
         <header class="app-header">
             <div class="header-left">
-                <button class="btn btn-icon" id="back-to-library" title="Back to Library">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M19 12H5M12 19l-7-7 7-7"/>
-                    </svg>
-                </button>
-                <div class="document-title" id="document-title">
-                    <span class="title-text">Untitled Document</span>
-                    <span class="save-indicator" id="save-indicator">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
-                            <path d="M20 6L9 17l-5-5"/>
-                        </svg>
-                        Saved
-                    </span>
-                </div>
+                <button class="btn btn-icon" id="back-to-library" title="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                <div class="document-title" id="document-title"><span class="title-text">Untitled</span><span class="save-indicator" id="save-indicator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M20 6L9 17l-5-5"/></svg>Saved</span></div>
             </div>
             <div class="header-actions">
-                <button class="btn btn-icon" id="toggle-thumbnails" title="Toggle Thumbnails">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-                        <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
-                    </svg>
-                </button>
-                <button class="btn btn-icon" id="toggle-search" title="Search in Document">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-                    </svg>
-                </button>
-                <button class="btn" id="toggle-comments-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-                    </svg>
-                    <span class="btn-label">Comments</span>
-                </button>
+                <button class="btn btn-icon" id="toggle-thumbnails" title="Thumbnails"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+                <button class="btn btn-icon" id="toggle-search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></button>
+                <button class="btn" id="toggle-comments-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><span class="btn-label">Comments</span></button>
                 <div class="export-dropdown">
-                    <button class="btn btn-primary" id="export-btn">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-                            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-                        </svg>
-                        <span class="btn-label">Export</span>
-                        <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
-                            <polyline points="6 9 12 15 18 9"/>
-                        </svg>
-                    </button>
+                    <button class="btn btn-primary" id="export-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span class="btn-label">Export</span><svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="6 9 12 15 18 9"/></svg></button>
                     <div class="dropdown-menu" id="export-menu">
-                        <button class="dropdown-item" data-export="pdf">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-                                <polyline points="14 2 14 8 20 8"/>
-                            </svg>
-                            Export Annotated PDF
-                        </button>
-                        <button class="dropdown-item" data-export="annotations">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-                                <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
-                                <line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
-                            </svg>
-                            Export Annotations (JSON)
-                        </button>
-                        <button class="dropdown-item" data-export="comments">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
-                            </svg>
-                            Export Comments (CSV)
-                        </button>
+                        <button class="dropdown-item" data-export="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Export Annotated PDF</button>
+                        <button class="dropdown-item" data-export="annotations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Export Annotations (JSON)</button>
+                        <button class="dropdown-item" data-export="comments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Export Comments (CSV)</button>
                     </div>
                 </div>
             </div>
         </header>
-
         <div class="search-bar" id="search-bar">
-            <div class="search-input-wrapper">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
-                </svg>
-                <input type="text" id="document-search" placeholder="Search in document...">
-            </div>
+            <div class="search-input-wrapper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input type="text" id="document-search" placeholder="Search in document..."></div>
             <span class="search-results-count" id="search-results-count"></span>
-            <div class="search-nav">
-                <button class="btn btn-icon btn-sm" id="search-prev" disabled>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-                </button>
-                <button class="btn btn-icon btn-sm" id="search-next" disabled>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                </button>
-            </div>
-            <button class="btn btn-icon btn-sm" id="close-search">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
+            <div class="search-nav"><button class="btn btn-icon btn-sm" id="search-prev" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button><button class="btn btn-icon btn-sm" id="search-next" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+            <button class="btn btn-icon btn-sm" id="close-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
-
         <div class="app-body">
-            <aside class="thumbnail-panel" id="thumbnail-panel">
-                <div class="thumbnail-header"><h4>Pages</h4></div>
-                <div class="thumbnail-list" id="thumbnail-list"></div>
-            </aside>
-
+            <aside class="thumbnail-panel" id="thumbnail-panel"><div class="thumbnail-header"><h4>Pages</h4></div><div class="thumbnail-list" id="thumbnail-list"></div></aside>
             <aside class="sidebar" id="sidebar">
-                <section class="sidebar-section">
-                    <h4 class="section-title">Tools</h4>
+                <section class="sidebar-section"><h4 class="section-title">Tools</h4>
                     <div class="tool-grid">
-                        <button class="tool-btn active" data-tool="select" title="Select (V)">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
-                            Select
-                        </button>
-                        <button class="tool-btn" data-tool="pen" title="Pen (P)">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
-                            Pen
-                        </button>
-                        <button class="tool-btn" data-tool="highlight" title="Highlight (H)">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 01-2.8 0l-5.2-5.2a2 2 0 010-2.8L14 4"/></svg>
-                            Highlight
-                        </button>
-                        <button class="tool-btn" data-tool="comment" title="Comment">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-                            Comment
-                        </button>
-                        <button class="tool-btn" data-tool="rectangle" title="Rectangle (R)">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
-                            Rectangle
-                        </button>
-                        <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16a1.414 1.414 0 010-2l9-9 7 7-6 8z"/><path d="M6.5 13.5L11 18"/></svg>
-                            Eraser
-                        </button>
+                        <button class="tool-btn active" data-tool="select" title="Select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>Select</button>
+                        <button class="tool-btn" data-tool="pen" title="Pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>Pen</button>
+                        <button class="tool-btn" data-tool="highlight" title="Highlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 01-2.8 0l-5.2-5.2a2 2 0 010-2.8L14 4"/></svg>Highlight</button>
+                        <button class="tool-btn" data-tool="comment" title="Comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Comment</button>
+                        <button class="tool-btn" data-tool="rectangle" title="Rectangle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Rectangle</button>
+                        <button class="tool-btn" data-tool="eraser" title="Eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16a1.4 1.4 0 010-2l9-9 7 7-6 8z"/></svg>Eraser</button>
                     </div>
                 </section>
-                <section class="sidebar-section">
-                    <h4 class="section-title">Color</h4>
-                    <div class="color-palette">
-                        <button class="color-swatch active" data-color="#1A1917" style="background:#1A1917"></button>
-                        <button class="color-swatch" data-color="#7A3B3B" style="background:#7A3B3B"></button>
-                        <button class="color-swatch" data-color="#2A3F5F" style="background:#2A3F5F"></button>
-                        <button class="color-swatch" data-color="#3B5A4A" style="background:#3B5A4A"></button>
-                        <button class="color-swatch" data-color="#B8935C" style="background:#B8935C"></button>
-                    </div>
-                </section>
-                <section class="sidebar-section">
-                    <h4 class="section-title">Highlight</h4>
-                    <div class="color-palette">
-                        <button class="color-swatch highlight-color active" data-color="rgba(255,230,102,0.45)" style="background:rgba(255,230,102,0.7)"></button>
-                        <button class="color-swatch highlight-color" data-color="rgba(102,255,178,0.45)" style="background:rgba(102,255,178,0.7)"></button>
-                        <button class="color-swatch highlight-color" data-color="rgba(102,178,255,0.45)" style="background:rgba(102,178,255,0.7)"></button>
-                        <button class="color-swatch highlight-color" data-color="rgba(255,102,178,0.45)" style="background:rgba(255,102,178,0.7)"></button>
-                    </div>
-                </section>
-                <section class="sidebar-section">
-                    <h4 class="section-title">Stroke Width</h4>
-                    <div class="stroke-options">
-                        <button class="stroke-btn" data-width="2">Fine</button>
-                        <button class="stroke-btn active" data-width="4">Medium</button>
-                        <button class="stroke-btn" data-width="8">Bold</button>
-                    </div>
-                </section>
-                <section class="sidebar-section">
-                    <h4 class="section-title">Actions</h4>
-                    <div class="action-buttons">
-                        <button class="btn btn-action" id="undo-btn" disabled title="Undo (Ctrl+Z)">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"/></svg>
-                            Undo
-                        </button>
-                        <button class="btn btn-action" id="redo-btn" disabled title="Redo (Ctrl+Y)">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 019-9 9 9 0 016 2.3l3 2.7"/></svg>
-                            Redo
-                        </button>
-                    </div>
-                    <button class="btn" id="delete-selected" style="width:100%;margin-top:8px">Delete Selected</button>
-                    <button class="btn btn-danger" id="clear-page" style="width:100%;margin-top:8px">Clear Page</button>
-                </section>
+                <section class="sidebar-section"><h4 class="section-title">Color</h4><div class="color-palette"><button class="color-swatch active" data-color="#1A1917" style="background:#1A1917"></button><button class="color-swatch" data-color="#7A3B3B" style="background:#7A3B3B"></button><button class="color-swatch" data-color="#2A3F5F" style="background:#2A3F5F"></button><button class="color-swatch" data-color="#3B5A4A" style="background:#3B5A4A"></button><button class="color-swatch" data-color="#B8935C" style="background:#B8935C"></button></div></section>
+                <section class="sidebar-section"><h4 class="section-title">Highlight</h4><div class="color-palette"><button class="color-swatch highlight-color active" data-color="rgba(255,230,102,0.45)" style="background:rgba(255,230,102,0.7)"></button><button class="color-swatch highlight-color" data-color="rgba(102,255,178,0.45)" style="background:rgba(102,255,178,0.7)"></button><button class="color-swatch highlight-color" data-color="rgba(102,178,255,0.45)" style="background:rgba(102,178,255,0.7)"></button><button class="color-swatch highlight-color" data-color="rgba(255,102,178,0.45)" style="background:rgba(255,102,178,0.7)"></button></div></section>
+                <section class="sidebar-section"><h4 class="section-title">Stroke Width</h4><div class="stroke-options"><button class="stroke-btn" data-width="2">Fine</button><button class="stroke-btn active" data-width="4">Medium</button><button class="stroke-btn" data-width="8">Bold</button></div></section>
+                <section class="sidebar-section"><h4 class="section-title">Actions</h4><div class="action-buttons"><button class="btn btn-action" id="undo-btn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"/></svg>Undo</button><button class="btn btn-action" id="redo-btn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 019-9 9 9 0 016 2.3l3 2.7"/></svg>Redo</button></div><button class="btn" id="delete-selected" style="width:100%;margin-top:8px">Delete Selected</button><button class="btn btn-danger" id="clear-page" style="width:100%;margin-top:8px">Clear Page</button></section>
             </aside>
-
             <main class="main-content">
                 <div class="toolbar">
-                    <div class="toolbar-group">
-                        <div class="page-nav">
-                            <button class="nav-btn" id="prev-page" disabled title="Previous Page">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-                            </button>
-                            <div class="page-indicator">
-                                <input type="number" class="page-input" id="page-input" value="1" min="1">
-                                <span>of <span id="total-pages">—</span></span>
-                            </div>
-                            <button class="nav-btn" id="next-page" disabled title="Next Page">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="toolbar-group">
-                        <button class="fit-btn" id="fit-width" title="Fit Width">Fit Width</button>
-                        <button class="fit-btn" id="fit-page" title="Fit Page">Fit Page</button>
-                        <div class="zoom-controls">
-                            <button class="zoom-btn" id="zoom-out" title="Zoom Out">−</button>
-                            <input type="range" class="zoom-slider" id="zoom-slider" min="50" max="400" value="150">
-                            <span class="zoom-display" id="zoom-display">100%</span>
-                            <button class="zoom-btn" id="zoom-in" title="Zoom In">+</button>
-                        </div>
-                    </div>
+                    <div class="toolbar-group"><div class="page-nav"><button class="nav-btn" id="prev-page" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button><div class="page-indicator"><input type="number" class="page-input" id="page-input" value="1" min="1"><span>of <span id="total-pages">—</span></span></div><button class="nav-btn" id="next-page" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>
+                    <div class="toolbar-group"><button class="fit-btn" id="fit-width">Fit Width</button><button class="fit-btn" id="fit-page">Fit Page</button><div class="zoom-controls"><button class="zoom-btn" id="zoom-out">−</button><input type="range" class="zoom-slider" id="zoom-slider" min="50" max="400" value="150"><span class="zoom-display" id="zoom-display">100%</span><button class="zoom-btn" id="zoom-in">+</button></div></div>
                 </div>
-                <div class="pdf-viewport" id="pdf-viewport">
-                    <div class="document-container" id="document-container">
-                        <div class="paper-frame" id="paper-frame">
-                            <canvas id="pdf-canvas"></canvas>
-                            <div class="text-layer" id="text-layer"></div>
-                            <canvas id="fabric-canvas"></canvas>
-                        </div>
-                    </div>
-                </div>
+                <div class="pdf-viewport" id="pdf-viewport"><div class="document-container" id="document-container"><div class="paper-frame" id="paper-frame"><canvas id="pdf-canvas"></canvas><div class="text-layer" id="text-layer"></div><canvas id="fabric-canvas"></canvas></div></div></div>
             </main>
-
-            <aside class="comments-panel" id="comments-panel">
-                <div class="comments-header">
-                    <h3>Comments</h3>
-                    <button class="close-panel" id="close-comments" title="Close">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                        </svg>
-                    </button>
-                </div>
-                <div class="comments-list" id="comments-list"><div class="no-comments">No comments yet</div></div>
-            </aside>
+            <aside class="comments-panel" id="comments-panel"><div class="comments-header"><h3>Comments</h3><button class="close-panel" id="close-comments"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="comments-list" id="comments-list"><div class="no-comments">No comments yet</div></div></aside>
         </div>
     </div>
-
-    <button class="mobile-sidebar-toggle" id="mobile-sidebar-toggle" aria-label="Toggle Tools">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
-            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-        </svg>
-    </button>
+    <button class="mobile-sidebar-toggle" id="mobile-sidebar-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></button>
     <div class="mobile-overlay" id="mobile-overlay"></div>
     <div class="toast-container" id="toast-container"></div>
-
-    <div class="modal" id="error-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="error-title">Error</h3>
-                <button class="close-modal" id="close-error-modal">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
-                </button>
-            </div>
-            <div class="modal-body" id="error-message"></div>
-            <div class="modal-footer"><button class="btn btn-primary" id="error-ok-btn">OK</button></div>
-        </div>
-    </div>
-
-    <div class="modal" id="delete-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Delete Document</h3>
-                <button class="close-modal" id="close-delete-modal">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p>Are you sure you want to delete "<span id="delete-doc-name"></span>"?</p>
-                <p class="text-muted">This action cannot be undone. All annotations will be lost.</p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn" id="cancel-delete-btn">Cancel</button>
-                <button class="btn btn-danger" id="confirm-delete-btn">Delete</button>
-            </div>
-        </div>
-    </div>
-
+    <div class="modal" id="error-modal"><div class="modal-content"><div class="modal-header"><h3 id="error-title">Error</h3><button class="close-modal" id="close-error-modal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="modal-body" id="error-message"></div><div class="modal-footer"><button class="btn btn-primary" id="error-ok-btn">OK</button></div></div></div>
+    <div class="modal" id="delete-modal"><div class="modal-content"><div class="modal-header"><h3>Delete Document</h3><button class="close-modal" id="close-delete-modal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="modal-body"><p>Are you sure you want to delete "<span id="delete-doc-name"></span>"?</p><p class="text-muted">This action cannot be undone.</p></div><div class="modal-footer"><button class="btn" id="cancel-delete-btn">Cancel</button><button class="btn btn-danger" id="confirm-delete-btn">Delete</button></div></div></div>
     <script>
 // ============================================
 // STORAGE SERVICE - IndexedDB Persistence Layer
@@ -2071,7 +1824,15 @@ async function openDocument(docId) {
         const doc = await StorageService.getDocument(docId);
         if (!doc) { showError('Document not found', 'The requested document could not be found.'); return; }
         await StorageService.updateDocumentMeta(docId, { lastOpened: new Date().toISOString() });
-        const arrayBuffer = await doc.blob.arrayBuffer();
+        
+        // Use FileReader for better compatibility
+        const arrayBuffer = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('Failed to read stored document'));
+            reader.readAsArrayBuffer(doc.blob);
+        });
+        
         await loadPDFFromBuffer(arrayBuffer, doc.filename, docId);
         const viewerState = await StorageService.getViewerState(docId);
         if (viewerState) {
@@ -2083,7 +1844,7 @@ async function openDocument(docId) {
         await renderPage(state.currentPage);
     } catch (error) {
         console.error('Error opening document:', error);
-        showError('Error Opening Document', 'There was a problem opening this document.');
+        showError('Error Opening Document', error.message || 'There was a problem opening this document.');
     }
 }
 
@@ -2168,16 +1929,60 @@ async function handleFileSelect(e) {
 
 async function loadPDFFile(file) {
     try {
-        const arrayBuffer = await file.arrayBuffer();
+        showToast('Loading PDF...', 'info');
+        
+        // Use FileReader for better mobile compatibility
+        const arrayBuffer = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('Failed to read file'));
+            reader.readAsArrayBuffer(file);
+        });
+        
+        // First try to load with PDF.js to validate it's a real PDF
+        let pdfDoc;
+        try {
+            pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+        } catch (pdfError) {
+            console.error('PDF.js error:', pdfError);
+            showError('Invalid PDF', 'This file could not be read as a PDF. It may be corrupted or password-protected.');
+            return;
+        }
+        
+        // Save to storage
         const { doc, isNew } = await StorageService.saveDocument(file, arrayBuffer);
         showToast(isNew ? 'Document added to library' : 'Document already in library', isNew ? 'success' : 'info');
-        await loadPDFFromBuffer(arrayBuffer, file.name, doc.id);
+        
+        // Load into viewer
+        state.pdfDoc = pdfDoc;
+        state.totalPages = pdfDoc.numPages;
+        state.currentPage = 1;
+        state.currentDocId = doc.id;
+        state.currentDocName = file.name;
+        
+        await StorageService.updateDocumentMeta(doc.id, { pageCount: state.totalPages });
+        for (let i = 1; i <= state.totalPages; i++) state.annotations[i] = null;
+        const existingAnnotations = await StorageService.getAllAnnotationsForDoc(doc.id);
+        existingAnnotations.forEach(annot => state.annotations[annot.pageNum] = annot.data);
+        const history = await StorageService.getUndoHistory(doc.id);
+        if (history) { state.undoStack = history.undoStack || []; state.redoStack = history.redoStack || []; }
+        elements.totalPagesSpan.textContent = state.totalPages;
+        elements.pageInput.max = state.totalPages;
+        elements.documentTitle.querySelector('.title-text').textContent = file.name;
+        elements.documentContainer.style.display = 'block';
+        updateNavButtons();
+        updateUndoRedoButtons();
+        generateThumbnails();
+        
         showReaderView();
         await renderPage(state.currentPage);
     } catch (error) {
         console.error('Error loading PDF:', error);
-        if (error.name === 'QuotaExceededError') showError('Storage Full', 'Please delete some documents.');
-        else showError('Error Loading PDF', 'Please try another file.');
+        if (error.name === 'QuotaExceededError') {
+            showError('Storage Full', 'Please delete some documents to free up space.');
+        } else {
+            showError('Error Loading PDF', error.message || 'Please try another file.');
+        }
     }
 }
 
@@ -2759,6 +2564,4 @@ window.promptDeleteDocument = promptDeleteDocument;
 
 // ==================== START ====================
 init();
-</script>
-</body>
-</html>
+</script></body></html>
