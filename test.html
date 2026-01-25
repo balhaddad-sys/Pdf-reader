@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Reader Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-box {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 { color: #333; }
+        h2 { color: #666; margin-top: 0; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background: #0056b3; }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 4px;
+        }
+        .error {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 PDF Reader Deployment Test</h1>
+
+    <div class="test-box">
+        <h2>1. File Upload Test</h2>
+        <button onclick="testFileUpload()">Test File Input</button>
+        <input type="file" id="test-file" accept=".pdf" style="display:none">
+        <div id="upload-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>2. Library Loading Test</h2>
+        <button onclick="testLibraries()">Check CDN Libraries</button>
+        <div id="library-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>3. App Files Test</h2>
+        <button onclick="testAppFiles()">Check App Files</button>
+        <div id="files-result"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>4. Quick Links</h2>
+        <p><a href="index.html" target="_blank">→ Open Main App</a></p>
+        <p><a href="https://github.com/balhaddad-sys/Pdf-reader/actions" target="_blank">→ Check Deployment Status</a></p>
+    </div>
+
+    <script>
+        function testFileUpload() {
+            const fileInput = document.getElementById('test-file');
+            const resultDiv = document.getElementById('upload-result');
+
+            fileInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    resultDiv.innerHTML = `<div class="result success">
+                        ✅ File upload works!<br>
+                        Selected: ${file.name} (${(file.size / 1024).toFixed(2)} KB)
+                    </div>`;
+                }
+            };
+
+            fileInput.click();
+        }
+
+        async function testLibraries() {
+            const resultDiv = document.getElementById('library-result');
+            resultDiv.innerHTML = '<p>Testing...</p>';
+
+            const libraries = [
+                { name: 'PDF.js', check: () => typeof pdfjsLib !== 'undefined' },
+                { name: 'Fabric.js', check: () => typeof fabric !== 'undefined' },
+                { name: 'jsPDF', check: () => typeof window.jspdf !== 'undefined' }
+            ];
+
+            let html = '<div class="result">';
+
+            // Load libraries
+            await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+            await loadScript('https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js');
+            await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+
+            setTimeout(() => {
+                libraries.forEach(lib => {
+                    const loaded = lib.check();
+                    html += loaded
+                        ? `✅ ${lib.name} loaded<br>`
+                        : `❌ ${lib.name} failed<br>`;
+                });
+                html += '</div>';
+                resultDiv.innerHTML = html;
+            }, 1000);
+        }
+
+        async function testAppFiles() {
+            const resultDiv = document.getElementById('files-result');
+            const files = [
+                { path: 'css/styles.css', name: 'Styles' },
+                { path: 'js/app.js', name: 'JavaScript' },
+                { path: 'index.html', name: 'Main HTML' }
+            ];
+
+            let html = '<div class="result">';
+
+            for (const file of files) {
+                try {
+                    const response = await fetch(file.path);
+                    html += response.ok
+                        ? `✅ ${file.name} (${response.status})<br>`
+                        : `❌ ${file.name} (${response.status})<br>`;
+                } catch (e) {
+                    html += `❌ ${file.name} (Error: ${e.message})<br>`;
+                }
+            }
+
+            html += '</div>';
+            resultDiv.innerHTML = html;
+        }
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+    </script>
+</body>
+</html>
