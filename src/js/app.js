@@ -18,7 +18,13 @@ const state = {
     strokeWidth: 4,
     fabricCanvases: {}, // Store fabric canvas per page
     annotations: {},    // Store annotation data per page
-    comments: []
+    comments: [],
+    // Mobile state
+    isMobile: window.innerWidth <= 768,
+    sidebarOpen: false,
+    lastTouchDistance: 0,
+    touchStartX: 0,
+    touchStartY: 0
 };
 
 // ==================== DOM ELEMENTS ====================
@@ -55,7 +61,12 @@ const elements = {
     toolBtns: document.querySelectorAll('.tool-btn'),
     colorSwatches: document.querySelectorAll('.color-swatch:not(.highlight-color)'),
     highlightSwatches: document.querySelectorAll('.color-swatch.highlight-color'),
-    strokeBtns: document.querySelectorAll('.stroke-btn')
+    strokeBtns: document.querySelectorAll('.stroke-btn'),
+
+    // Mobile elements
+    mobileSidebarToggle: document.getElementById('mobile-sidebar-toggle'),
+    mobileOverlay: document.getElementById('mobile-overlay'),
+    sidebar: document.querySelector('.sidebar')
 };
 
 // Fabric.js canvas instance
@@ -142,6 +153,31 @@ function setupEventListeners() {
     fabricCanvas.on('mouse:down', handleCanvasMouseDown);
     fabricCanvas.on('object:added', updateCommentsList);
     fabricCanvas.on('object:removed', updateCommentsList);
+
+    // Mobile event listeners
+    if (elements.mobileSidebarToggle) {
+        elements.mobileSidebarToggle.addEventListener('click', toggleMobileSidebar);
+    }
+    if (elements.mobileOverlay) {
+        elements.mobileOverlay.addEventListener('click', closeMobilePanels);
+    }
+
+    // Touch events for mobile gestures
+    elements.pdfViewport.addEventListener('touchstart', handleTouchStart, { passive: false });
+    elements.pdfViewport.addEventListener('touchmove', handleTouchMove, { passive: false });
+    elements.pdfViewport.addEventListener('touchend', handleTouchEnd, { passive: false });
+
+    // Window resize handler
+    window.addEventListener('resize', handleResize);
+
+    // Close mobile panels when tool is selected
+    elements.toolBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (state.isMobile && state.sidebarOpen) {
+                closeMobilePanels();
+            }
+        });
+    });
 }
 
 // ==================== PDF LOADING ====================
@@ -432,7 +468,13 @@ function clearCurrentPage() {
 
 // ==================== COMMENTS PANEL ====================
 function toggleComments() {
-    elements.commentsPanel.classList.toggle('visible');
+    if (state.isMobile) {
+        const isVisible = elements.commentsPanel.classList.contains('visible');
+        elements.commentsPanel.classList.toggle('visible');
+        elements.mobileOverlay.classList.toggle('visible', !isVisible);
+    } else {
+        elements.commentsPanel.classList.toggle('visible');
+    }
     updateCommentsList();
 }
 
@@ -519,6 +561,105 @@ function handleKeyboard(e) {
     if (e.key === 't' || e.key === 'T') setTool('text');
     if (e.key === 'r' || e.key === 'R') setTool('rectangle');
     if (e.key === 'e' || e.key === 'E') setTool('eraser');
+}
+
+// ==================== MOBILE FUNCTIONALITY ====================
+
+// Toggle mobile sidebar
+function toggleMobileSidebar() {
+    state.sidebarOpen = !state.sidebarOpen;
+    elements.sidebar.classList.toggle('visible', state.sidebarOpen);
+    elements.mobileOverlay.classList.toggle('visible', state.sidebarOpen);
+}
+
+// Close all mobile panels
+function closeMobilePanels() {
+    state.sidebarOpen = false;
+    elements.sidebar.classList.remove('visible');
+    elements.commentsPanel.classList.remove('visible');
+    elements.mobileOverlay.classList.remove('visible');
+}
+
+// Handle window resize
+function handleResize() {
+    const wasMobile = state.isMobile;
+    state.isMobile = window.innerWidth <= 768;
+
+    // If transitioning from mobile to desktop, close panels
+    if (wasMobile && !state.isMobile) {
+        closeMobilePanels();
+    }
+}
+
+// Touch event handlers for mobile gestures
+function handleTouchStart(e) {
+    if (e.touches.length === 1) {
+        // Single touch - track for swipe
+        state.touchStartX = e.touches[0].clientX;
+        state.touchStartY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+        // Two fingers - track for pinch zoom
+        e.preventDefault();
+        const touch1 = e.touches[0];
+        const touch2 = e.touches[1];
+        state.lastTouchDistance = getTouchDistance(touch1, touch2);
+    }
+}
+
+function handleTouchMove(e) {
+    if (e.touches.length === 2 && state.pdfDoc) {
+        // Pinch zoom
+        e.preventDefault();
+        const touch1 = e.touches[0];
+        const touch2 = e.touches[1];
+        const currentDistance = getTouchDistance(touch1, touch2);
+
+        if (state.lastTouchDistance > 0) {
+            const delta = currentDistance - state.lastTouchDistance;
+            const zoomDelta = delta > 0 ? 0.05 : -0.05;
+
+            // Apply zoom with threshold
+            if (Math.abs(delta) > 5) {
+                state.scale = Math.max(0.5, Math.min(4, state.scale + zoomDelta));
+                renderPage(state.currentPage);
+            }
+        }
+
+        state.lastTouchDistance = currentDistance;
+    }
+}
+
+function handleTouchEnd(e) {
+    if (e.changedTouches.length === 1 && state.pdfDoc) {
+        const touchEndX = e.changedTouches[0].clientX;
+        const touchEndY = e.changedTouches[0].clientY;
+
+        const deltaX = touchEndX - state.touchStartX;
+        const deltaY = touchEndY - state.touchStartY;
+
+        // Detect horizontal swipe for page navigation
+        if (Math.abs(deltaX) > 100 && Math.abs(deltaY) < 50) {
+            if (deltaX > 0) {
+                // Swipe right - previous page
+                changePage(-1);
+            } else {
+                // Swipe left - next page
+                changePage(1);
+            }
+        }
+    }
+
+    // Reset touch tracking
+    state.lastTouchDistance = 0;
+    state.touchStartX = 0;
+    state.touchStartY = 0;
+}
+
+// Helper: Calculate distance between two touch points
+function getTouchDistance(touch1, touch2) {
+    const dx = touch1.clientX - touch2.clientX;
+    const dy = touch1.clientY - touch2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
 }
 
 // ==================== START ====================
